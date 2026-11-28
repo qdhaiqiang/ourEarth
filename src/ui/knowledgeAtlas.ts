@@ -1,4 +1,5 @@
 import { SOURCES } from '../data/bodies.js';
+import { SPACE_MILESTONES, type SpaceMilestone } from '../data/milestones.js';
 import {
   KNOWLEDGE_DOMAINS,
   KNOWLEDGE_NODES,
@@ -11,6 +12,7 @@ export interface KnowledgeAtlasHandlers {
   openLab(path: string): void;
   playNarration(idOrKey: string): void;
   selectBody(bodyId: string): void;
+  openMilestone?(milestone: SpaceMilestone): void;
   isFavorite(id: string): boolean;
   toggleFavorite(id: string): void;
   visitKnowledge(id: string): void;
@@ -72,6 +74,21 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
   const zoomInBtn = document.getElementById('atlas-zoom-in') as HTMLButtonElement | null;
   const zoomOutBtn = document.getElementById('atlas-zoom-out') as HTMLButtonElement | null;
   const zoomResetBtn = document.getElementById('atlas-zoom-reset') as HTMLButtonElement | null;
+  const milestonesWrap = document.getElementById('atlas-milestones');
+
+  if (milestonesWrap) {
+    milestonesWrap.replaceChildren();
+    for (const m of SPACE_MILESTONES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip milestone-chip';
+      btn.dataset.milestone = m.id;
+      btn.textContent = `${m.year} ${m.title}`;
+      btn.title = `${m.agency}（${m.dateIso.slice(0, 10)}）：${m.summary}`;
+      btn.addEventListener('click', () => handlers.openMilestone?.(m));
+      milestonesWrap.append(btn);
+    }
+  }
 
   let open = false;
   let selectedDomainId = 'K01';

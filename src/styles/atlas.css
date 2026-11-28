@@ -1661,3 +1661,36 @@ body:has(.knowledge-atlas:not([hidden])) .hud { visibility: hidden; }
 #celestial-map[data-band='xray'] {
   filter: hue-rotate(218deg) saturate(2.35) contrast(1.38) brightness(1.12);
 }
+
+/* ---------- 四季夜空巡游与航天里程碑横带 ---------- */
+.sky-seasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.knowledge-milestones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 18, 32, 0.72);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.knowledge-milestones .k {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.milestones-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.milestone-chip {
+  white-space: nowrap;
+  flex: none;
+}

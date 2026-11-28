@@ -144,6 +144,12 @@
       <button class="chip is-on" type="button" data-sky-layer="milkyway" aria-pressed="true">银河示意</button>
       <button class="chip" type="button" data-sky-layer="horizon" aria-pressed="false">地平线</button>
     </div>
+    <div class="sky-seasons" role="group" aria-label="四季标志性夜空快捷跳转">
+      <button class="chip" type="button" data-sky-season="spring" aria-pressed="false">春夜大曲线</button>
+      <button class="chip" type="button" data-sky-season="summer" aria-pressed="false">夏夜大三角</button>
+      <button class="chip" type="button" data-sky-season="autumn" aria-pressed="false">秋夜四边形</button>
+      <button class="chip" type="button" data-sky-season="winter" aria-pressed="false">冬夜大钻石</button>
+    </div>
     <div class="sky-bands" role="group" aria-label="电磁波谱多波段观测滤镜">
       <button class="chip is-on" type="button" data-sky-band="optical" aria-pressed="true">可见光</button>
       <button class="chip" type="button" data-sky-band="infrared" aria-pressed="false">红外 JWST</button>
@@ -503,6 +509,13 @@
     <p class="lab-note cosmic-hr-info" id="cosmic-hr-info">—</p>
   </section>
 
+  <section class="lab-section">
+    <div class="lab-label"><span>系外行星宜居带对比</span><b>液态水 Goldilocks 区</b></div>
+    <div class="lab-cities" id="cosmic-exo-chips" role="group" aria-label="系外行星系统切换"></div>
+    <svg class="cosmic-hr-svg" id="cosmic-exo-svg" viewBox="0 0 280 84" role="img" aria-label="系外行星与液态水宜居带轨道对比图"></svg>
+    <p class="lab-note cosmic-hr-info" id="cosmic-exo-info">—</p>
+  </section>
+
   <p class="lab-note" id="cosmic-model-note"></p>
 </aside>
 
@@ -553,6 +566,7 @@
     <button class="chip" data-layer="constellations" aria-pressed="false">星座连线</button>
     <button class="chip" data-layer="probes" aria-pressed="false">深空探测器</button>
     <button class="chip" data-layer="comet" aria-pressed="false">哈雷彗星</button>
+    <button class="chip" data-layer="lagrange" aria-pressed="false">拉格朗日点</button>
     <button class="chip" id="transfer-toggle" aria-pressed="false">地火发射</button>
   </div>
 </div>
@@ -650,6 +664,10 @@
       <span class="atlas-filter-count" id="atlas-filter-count">18 / 18 节点</span>
     </div>
     <button class="ghost" id="knowledge-close" aria-label="关闭知识星图">关闭</button>
+  </div>
+  <div class="knowledge-milestones" role="region" aria-label="世界与中国航天里程碑一键穿越">
+    <span class="k">SPACEFLIGHT MILESTONES</span>
+    <div class="milestones-strip" id="atlas-milestones" role="group" aria-label="航天探索里程碑"></div>
   </div>
   <div class="knowledge-layout">
     <div class="knowledge-map-wrap">

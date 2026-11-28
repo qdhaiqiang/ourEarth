@@ -523,6 +523,33 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
     }
     if (bandNoteEl) bandNoteEl.textContent = BAND_INFO[band]!;
   };
+
+  // 四季标志性夜空一键巡游（当地 21:00 最佳仰望时刻）
+  const SEASON_PRESETS: Record<string, { month: number; day: number; note: string }> = {
+    spring: { month: 4, day: 20, note: '春季夜空 21:00：北斗七星高悬，沿斗柄延伸可寻大角星与角宿一（春季大曲线）。' },
+    summer: { month: 8, day: 10, note: '夏季夜空 21:00：织女星、牛郎星、天津四组成夏季大三角，银河横贯天顶。' },
+    autumn: { month: 10, day: 20, note: '秋季夜空 21:00：飞马座秋季四边形居中，东北方向可见仙女座星系天区。' },
+    winter: { month: 1, day: 20, note: '冬季夜空 21:00：天狼星、参宿七、毕宿五、五车二、北河三、南河三构成冬季大钻石。' },
+  };
+  const onSeason = (event: Event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-sky-season]');
+    const key = button?.dataset.skySeason;
+    const preset = key ? SEASON_PRESETS[key] : undefined;
+    if (!preset) return;
+    const year = wallDate(observation).getFullYear();
+    const pad = (v: number) => String(v).padStart(2, '0');
+    const parsed = parseInput(`${year}-${pad(preset.month)}-${pad(preset.day)}T21:00`, observation.timezone);
+    if (!parsed) return;
+    observation.date = parsed;
+    syncInputs();
+    applyObservation();
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sky-season]')) {
+      const active = btn.dataset.skySeason === key;
+      btn.classList.toggle('is-on', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (bandNoteEl) bandNoteEl.textContent = preset.note;
+  };
   const getCanvasPoint = (event: PointerEvent): [number, number] | null => {
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -568,6 +595,7 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
   root.querySelector('.sky-cities')?.addEventListener('click', onCity);
   root.querySelector('.sky-layers')?.addEventListener('click', onLayer);
   root.querySelector('.sky-bands')?.addEventListener('click', onBand);
+  root.querySelector('.sky-seasons')?.addEventListener('click', onSeason);
   root.querySelector('#sky-selection-close')?.addEventListener('click', onCloseSelection);
   window.addEventListener('keydown', onKey);
   canvas?.addEventListener('pointerdown', onPointerDown);
@@ -591,6 +619,7 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
     root.querySelector('.sky-cities')?.removeEventListener('click', onCity);
     root.querySelector('.sky-layers')?.removeEventListener('click', onLayer);
     root.querySelector('.sky-bands')?.removeEventListener('click', onBand);
+    root.querySelector('.sky-seasons')?.removeEventListener('click', onSeason);
     root.querySelector('#sky-selection-close')?.removeEventListener('click', onCloseSelection);
     window.removeEventListener('keydown', onKey);
     canvas?.removeEventListener('pointerdown', onPointerDown);

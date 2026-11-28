@@ -1065,6 +1065,19 @@ const knowledgeAtlas = createKnowledgeAtlas({
     if (activeRoute.name === 'atlas') router.navigate('/', { replace: true });
     selectBody(bodyId);
   },
+  openMilestone(m) {
+    const ms = Date.parse(m.dateIso);
+    if (Number.isFinite(ms)) applyEpoch(jdFromDate(new Date(ms)));
+    router.navigate(m.route);
+    if (m.route === '/' && m.bodyId) {
+      selectBody(m.bodyId);
+    } else if (m.route === '/lab/orbits/' && m.orbitPreset && atlas) {
+      const cfg = atlas.orbitLab.applyPreset(m.orbitPreset);
+      if (cfg) orbitLab.syncConfig(cfg);
+      atlas.focusOrbitLab();
+    }
+    sfx.play('view');
+  },
   isFavorite(id) {
     return localStore.data.favorites.some((item) => item.id === id);
   },

@@ -5,6 +5,7 @@ import {
   type CosmicStop,
 } from '../science/cosmic.js';
 import { HR_STARS, type HrStar } from '../data/hrDiagram.js';
+import { EXO_SYSTEMS, type ExoSystem } from '../data/exoplanets.js';
 
 export interface CosmicLabHandlers {
   onOpen(): void;
@@ -152,6 +153,82 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
       dotNodes.set(star.id, circle);
     }
     selectStar(HR_STARS[0]!);
+  }
+
+  // 渲染系外行星宜居带对比器（K06）
+  const exoChips = document.getElementById('cosmic-exo-chips');
+  const exoSvg = document.getElementById('cosmic-exo-svg') as SVGSVGElement | null;
+  const exoInfoEl = document.getElementById('cosmic-exo-info');
+  if (exoChips && exoSvg && exoInfoEl) {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+
+    const renderExo = (sys: ExoSystem) => {
+      for (const btn of exoChips.querySelectorAll<HTMLButtonElement>('[data-exo-sys]')) {
+        const active = btn.dataset.exoSys === sys.id;
+        btn.classList.toggle('is-on', active);
+        btn.setAttribute('aria-pressed', String(active));
+      }
+      const W = 280;
+      const H = 84;
+      const starX = 18;
+      const maxX = W - 14;
+      const midY = 44;
+      const mapAU = (au: number) => starX + 14 + (Math.min(au, sys.maxDisplayAU) / sys.maxDisplayAU) * (maxX - starX - 14);
+
+      exoSvg.replaceChildren();
+      // 液态水宜居带（Goldilocks 绿青带）
+      const hz1 = mapAU(sys.hzInnerAU);
+      const hz2 = mapAU(sys.hzOuterAU);
+      exoSvg.append(el('rect', { x: hz1, y: 10, width: Math.max(4, hz2 - hz1), height: H - 24, fill: 'rgba(90, 209, 192, 0.2)', stroke: 'rgba(90, 209, 192, 0.5)', 'stroke-width': 0.8 }));
+      const hzLabel = el('text', { x: (hz1 + hz2) / 2, y: 20, fill: '#5ad1c0', 'font-size': 8.5, 'text-anchor': 'middle' });
+      hzLabel.textContent = '液态水宜居带';
+      exoSvg.append(hzLabel);
+
+      // 轨道轴线
+      exoSvg.append(el('line', { x1: starX, y1: midY, x2: maxX, y2: midY, stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 1 }));
+      // 宿主恒星
+      exoSvg.append(el('circle', { cx: starX, cy: midY, r: 9.5, fill: sys.starColor, opacity: 0.95 }));
+      // 行星点位
+      for (const p of sys.planets) {
+        const px = mapAU(p.orbitAU);
+        const r = Math.max(2.6, Math.min(6.2, 2.2 + p.radiusEarth * 2.1));
+        exoSvg.append(el('circle', {
+          cx: px,
+          cy: midY,
+          r,
+          fill: p.color,
+          stroke: p.inHabitableZone ? '#f2b33d' : 'rgba(5,5,5,0.6)',
+          'stroke-width': p.inHabitableZone ? 1.4 : 0.7,
+        }));
+        const lbl = el('text', { x: px, y: midY + 18, fill: p.inHabitableZone ? '#f2b33d' : '#9aa8ba', 'font-size': 8.5, 'text-anchor': 'middle' });
+        lbl.textContent = p.name;
+        exoSvg.append(lbl);
+      }
+      const scaleText = el('text', { x: maxX, y: H - 4, fill: '#7c8ca0', 'font-size': 8, 'text-anchor': 'end' });
+      scaleText.textContent = `轨道跨度 0–${sys.maxDisplayAU} AU`;
+      exoSvg.append(scaleText);
+
+      const distStr = sys.distanceLy === 0 ? '本星系' : `距地球 ${sys.distanceLy.toLocaleString('zh-CN')} 光年`;
+      const hzPlanets = sys.planets.filter((p) => p.inHabitableZone).map((p) => p.name).join(' / ') || '无';
+      exoInfoEl.textContent = `${sys.name}（${sys.starType} · ${sys.starTempK} K · ${distStr}）｜宜居带 ${sys.hzInnerAU}–${sys.hzOuterAU} AU，带内行星：${hzPlanets}。${sys.note}`;
+    };
+
+    exoChips.replaceChildren();
+    for (const sys of EXO_SYSTEMS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.exoSys = sys.id;
+      btn.textContent = sys.name.replace('（参照）', '');
+      btn.addEventListener('click', () => renderExo(sys));
+      exoChips.append(btn);
+    }
+    renderExo(EXO_SYSTEMS[1]!); // 默认展示 TRAPPIST-1 七星系
   }
 
   stopsWrap.replaceChildren();

@@ -40,6 +40,7 @@ import { createInteriorCutaway } from './interiors.js';
 import { createHalleyComet } from './comet.js';
 import { createTransferLayer } from './transfer.js';
 import { createMajorMoonSystem } from './moons.js';
+import { createLagrangeLayer } from './lagrange.js';
 import type { BodyInterior } from '../data/interiors.js';
 import type { ObserverSolarGeometry } from '../science/solarGeometry.js';
 import type { MoonSunGeometry } from '../science/lunar.js';
@@ -81,6 +82,8 @@ export interface SolarLayers {
   comet: boolean;
   /** 89 组国际星座 3D 连线 */
   constellations: boolean;
+  /** 日地拉格朗日点（L1–L5）与稳定等边三角 */
+  lagrange: boolean;
 }
 
 export interface Atlas {
@@ -654,7 +657,7 @@ export async function createAtlas(
   }
 
   const layers: SolarLayers = {
-    orbits: true, belts: true, kuiper: true, oort: true, labels: true, galaxy: true, axis: false, realStars: false, probes: false, comet: false, constellations: false,
+    orbits: true, belts: true, kuiper: true, oort: true, labels: true, galaxy: true, axis: false, realStars: false, probes: false, comet: false, constellations: false, lagrange: false,
   };
   const earth = bodies.find((b) => b.body.id === 'earth')!;
   const moon = bodies.find((b) => b.body.id === 'moon')!;
@@ -669,6 +672,7 @@ export async function createAtlas(
   let orbitCameraMode: 'global' | 'fpv' = 'global';
   const probeLayer = createProbeLayer(scene);
   const cometLayer = createHalleyComet(scene);
+  const lagrangeLayer = createLagrangeLayer(scene);
   const transferLayer = createTransferLayer(scene);
   const jupEntry = bodies.find((b) => b.body.id === 'jupiter');
   const satEntry = bodies.find((b) => b.body.id === 'saturn');
@@ -866,6 +870,7 @@ export async function createAtlas(
       labelGroup.visible = !on && layers.labels;
       probeLayer.setVisible(!on && layers.probes && view !== 'compare');
       cometLayer.setVisible(!on && layers.comet && view !== 'compare');
+      lagrangeLayer.setVisible(!on && layers.lagrange && view !== 'compare');
       majorMoons.setVisible(!on && view !== 'compare');
       if (on) transferLayer.setActive(false);
       if (belts) {
@@ -917,6 +922,7 @@ export async function createAtlas(
       orbitLabReading = orbitLab.update(dtSec, jd);
       probeLayer.update(jd, earth.group.position);
       cometLayer.update(jd);
+      lagrangeLayer.update(earth.group.position);
       majorMoons.update(jd, camera.position);
       lastTransferProgress = transferLayer.update(jd);
       starfield.fit(camera.far);
@@ -1120,6 +1126,10 @@ export async function createAtlas(
       }
       if (key === 'probes') probeLayer.setVisible(on && view !== 'compare' && !cosmicMode);
       if (key === 'comet') cometLayer.setVisible(on && view !== 'compare' && !cosmicMode);
+      if (key === 'lagrange') {
+        lagrangeLayer.setVisible(on && view !== 'compare' && !cosmicMode);
+        if (on) lagrangeLayer.update(earth.group.position);
+      }
     },
 
     setView(next) {
@@ -1183,6 +1193,7 @@ export async function createAtlas(
       cometLayer.dispose();
       majorMoons.dispose();
       transferLayer.dispose();
+      lagrangeLayer.dispose();
       cutaway.dispose();
       cosmicLab.dispose();
       geoOverlay.dispose();
