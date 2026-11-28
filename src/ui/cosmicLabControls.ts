@@ -4,6 +4,7 @@ import {
   hubbleRecession,
   type CosmicStop,
 } from '../science/cosmic.js';
+import { HR_STARS, type HrStar } from '../data/hrDiagram.js';
 
 export interface CosmicLabHandlers {
   onOpen(): void;
@@ -37,10 +38,121 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
   const hubbleVelEl = document.getElementById('cosmic-hubble-vel')!;
   const hubbleZEl = document.getElementById('cosmic-hubble-z')!;
   const hubbleNoteEl = document.getElementById('cosmic-hubble-note')!;
+  const hrSvg = document.getElementById('cosmic-hr-svg') as SVGSVGElement | null;
+  const hrInfoEl = document.getElementById('cosmic-hr-info');
 
   let open = false;
   let currentStop: CosmicStop = COSMIC_STOPS[3]!;
   let expansionOn = false;
+
+  // 渲染交互式赫罗图（H-R Diagram）：横轴对数温度 30,000K → 2,500K，纵轴对数光度 10^-4 → 10^6 L☉
+  if (hrSvg && hrInfoEl) {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const W = 280;
+    const H = 168;
+    const padL = 28;
+    const padR = 10;
+    const padT = 14;
+    const padB = 22;
+    const mapX = (tempK: number) => {
+      const logT = Math.log10(Math.max(2500, Math.min(30000, tempK)));
+      const t = (Math.log10(30000) - logT) / (Math.log10(30000) - Math.log10(2500));
+      return padL + t * (W - padL - padR);
+    };
+    const mapY = (lum: number) => {
+      const logL = Math.log10(Math.max(1e-4, Math.min(1e6, lum)));
+      const t = (6 - logL) / 10;
+      return padT + t * (H - padT - padB);
+    };
+    const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+
+    hrSvg.replaceChildren();
+    // 背景网格与光谱型标注（O B A F G K M）
+    const bands: Array<[string, number]> = [
+      ['O', 28000], ['B', 16000], ['A', 9500], ['F', 6800], ['G', 5600], ['K', 4400], ['M', 3100],
+    ];
+    for (const [label, temp] of bands) {
+      const x = mapX(temp);
+      hrSvg.append(el('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: 'rgba(255,255,255,0.06)', 'stroke-width': 1 }));
+      const txt = el('text', { x, y: H - 7, fill: '#7c8ca0', 'font-size': 9, 'text-anchor': 'middle' });
+      txt.textContent = label;
+      hrSvg.append(txt);
+    }
+    for (const exp of [-2, 0, 2, 4]) {
+      const y = mapY(Math.pow(10, exp));
+      hrSvg.append(el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'rgba(255,255,255,0.06)', 'stroke-width': 1 }));
+      const txt = el('text', { x: padL - 4, y: y + 3, fill: '#7c8ca0', 'font-size': 8, 'text-anchor': 'end' });
+      txt.textContent = exp === 0 ? '1' : `10^${exp}`;
+      hrSvg.append(txt);
+    }
+    // 演化分支示意轮廓（主序带 / 巨星 / 超巨星 / 白矮星）
+    hrSvg.append(
+      el('path', {
+        d: `M ${mapX(24000)} ${mapY(8e4)} Q ${mapX(8000)} ${mapY(12)} ${mapX(3000)} ${mapY(1.2e-3)}`,
+        fill: 'none',
+        stroke: 'rgba(90,209,192,0.22)',
+        'stroke-width': 10,
+        'stroke-linecap': 'round',
+      }),
+    );
+    const branchLabels: Array<[string, number, number]> = [
+      ['超巨星', 6500, 1.5e5],
+      ['红巨星', 4200, 220],
+      ['主序带', 9200, 8],
+      ['白矮星', 18000, 0.015],
+    ];
+    for (const [label, temp, lum] of branchLabels) {
+      const t = el('text', { x: mapX(temp), y: mapY(lum), fill: 'rgba(232,237,245,0.34)', 'font-size': 8.5, 'text-anchor': 'middle' });
+      t.textContent = label;
+      hrSvg.append(t);
+    }
+
+    let selectedId = 'sun';
+    const dotNodes = new Map<string, SVGCircleElement>();
+
+    const selectStar = (star: HrStar) => {
+      selectedId = star.id;
+      for (const [id, circle] of dotNodes) {
+        const active = id === selectedId;
+        circle.setAttribute('r', active ? '5.2' : '3.4');
+        circle.setAttribute('stroke', active ? '#f2b33d' : 'rgba(5,5,5,0.65)');
+        circle.setAttribute('stroke-width', active ? '1.8' : '0.8');
+      }
+      const distLabel = star.distanceLy < 0.01 ? '1 AU（8.3 光分）' : `${star.distanceLy.toLocaleString('zh-CN')} 光年`;
+      hrInfoEl.textContent = `${star.name}（${star.spectral} · ${star.branch}）｜${star.tempK.toLocaleString('zh-CN')} K · ${star.luminositySolar.toLocaleString('zh-CN')} L☉ · ${star.radiusSolar} R☉ · 距 ${distLabel}。${star.note}`;
+    };
+
+    for (const star of HR_STARS) {
+      const cx = mapX(star.tempK);
+      const cy = mapY(star.luminositySolar);
+      const circle = el('circle', {
+        cx,
+        cy,
+        r: star.id === selectedId ? 5.2 : 3.4,
+        fill: star.color,
+        stroke: star.id === selectedId ? '#f2b33d' : 'rgba(5,5,5,0.65)',
+        'stroke-width': star.id === selectedId ? 1.8 : 0.8,
+        cursor: 'pointer',
+        tabindex: 0,
+        role: 'button',
+        'aria-label': `${star.name} ${star.spectral} ${star.branch}`,
+      });
+      circle.addEventListener('click', () => selectStar(star));
+      circle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectStar(star);
+        }
+      });
+      hrSvg.append(circle);
+      dotNodes.set(star.id, circle);
+    }
+    selectStar(HR_STARS[0]!);
+  }
 
   stopsWrap.replaceChildren();
   for (const stop of COSMIC_STOPS) {

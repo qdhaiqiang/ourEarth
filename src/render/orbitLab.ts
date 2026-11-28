@@ -19,7 +19,7 @@ import { DEG_TO_RAD, RAD_TO_DEG } from '../science/time.js';
 import { earthSpinRadians, latLonToLocal } from './earthFrame.js';
 import { dotSprite } from './textures.js';
 
-export type OrbitLabLayer = 'rings' | 'footprint' | 'links' | 'groundTrack';
+export type OrbitLabLayer = 'rings' | 'footprint' | 'links' | 'groundTrack' | 'debris';
 
 export interface OrbitLabConfig {
   presetId: string | null;
@@ -88,6 +88,66 @@ export function createOrbitLab(
   const linksGroup = new THREE.Group();
   linksGroup.name = 'orbit-lab:links';
   root.add(linksGroup);
+
+  // 3D 近地空间碎片云带（750–1050 km 峰值高危壳层 + 1200–1600 km 次峰 + GEO 坟墓环，示意分布）
+  const debrisGroup = new THREE.Group();
+  debrisGroup.name = 'orbit-lab:debris';
+  debrisGroup.visible = false;
+  const DEBRIS_COUNT = 1600;
+  const debrisPos = new Float32Array(DEBRIS_COUNT * 3);
+  const debrisCol = new Float32Array(DEBRIS_COUNT * 3);
+  let dSeed = 918273;
+  const dRand = () => {
+    dSeed = (dSeed * 1664525 + 1013904223) >>> 0;
+    return dSeed / 4294967296;
+  };
+  const cPeak = new THREE.Color(0xe07a5f); // 750–1050 km 高危带（珊瑚橙）
+  const cMid = new THREE.Color(0xf2b33d);  // 1200–1600 km 次峰（琥珀金）
+  const cGeo = new THREE.Color(0x7aa7ff);  // GEO 坟墓环（冰蓝）
+  for (let i = 0; i < DEBRIS_COUNT; i++) {
+    let altKm: number;
+    let incDeg: number;
+    let col: THREE.Color;
+    if (i < 880) {
+      altKm = 750 + dRand() * 300;
+      incDeg = 65 + dRand() * 36;
+      col = cPeak;
+    } else if (i < 1360) {
+      altKm = 1200 + dRand() * 420;
+      incDeg = 48 + dRand() * 50;
+      col = cMid;
+    } else {
+      altKm = 35786 + (dRand() - 0.5) * 420;
+      incDeg = dRand() * 14;
+      col = cGeo;
+    }
+    const r = orbitDisplayRadiusForAltitude(altKm, earthRadius);
+    const raan = dRand() * 360;
+    const u = dRand() * 360;
+    const [dx, dy, dz] = satellitePositionEquatorial(r, incDeg, raan, u);
+    debrisPos[i * 3] = dx;
+    debrisPos[i * 3 + 1] = dy;
+    debrisPos[i * 3 + 2] = dz;
+    debrisCol[i * 3] = col.r;
+    debrisCol[i * 3 + 1] = col.g;
+    debrisCol[i * 3 + 2] = col.b;
+  }
+  const debrisGeo = new THREE.BufferGeometry();
+  debrisGeo.setAttribute('position', new THREE.BufferAttribute(debrisPos, 3));
+  debrisGeo.setAttribute('color', new THREE.BufferAttribute(debrisCol, 3));
+  const debrisMat = new THREE.PointsMaterial({
+    size: 2.8,
+    sizeAttenuation: false,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const debrisPoints = new THREE.Points(debrisGeo, debrisMat);
+  debrisPoints.frustumCulled = false;
+  debrisGroup.add(debrisPoints);
+  root.add(debrisGroup);
 
   const satSprite = dotSprite(0.45, 64);
 
@@ -177,6 +237,7 @@ export function createOrbitLab(
     footprint: true,
     links: true,
     groundTrack: true,
+    debris: false,
   };
 
   let config: OrbitLabConfig = {
@@ -265,6 +326,7 @@ export function createOrbitLab(
     footprintGroup.visible = layerState.footprint;
     linksGroup.visible = layerState.links && config.count >= 4;
     groundGroup.visible = root.visible && layerState.groundTrack;
+    debrisGroup.visible = layerState.debris;
   }
 
   function recomputeModel() {
@@ -330,7 +392,10 @@ export function createOrbitLab(
       return { position: curWorld, forward, up, earthCenter };
     },
     update(dtSec, jd) {
-      if (root.visible) simElapsedSec += dtSec * config.simSpeed;
+      if (root.visible) {
+        simElapsedSec += dtSec * config.simSpeed;
+        if (debrisGroup.visible) debrisGroup.rotation.y += dtSec * 0.045;
+      }
       const radius = orbitDisplayRadiusForAltitude(config.altitudeKm, earthRadius);
       const basePhaseDeg = (simElapsedSec / metrics.periodSeconds) * 360;
       lastBasePhaseDeg = basePhaseDeg;
@@ -453,6 +518,8 @@ export function createOrbitLab(
       coneMat.dispose();
       footRing.geometry.dispose();
       (footRing.material as THREE.Material).dispose();
+      debrisGeo.dispose();
+      debrisMat.dispose();
       satSprite.dispose();
     },
   };

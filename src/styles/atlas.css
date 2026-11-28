@@ -1621,3 +1621,43 @@ body:has(.knowledge-atlas:not([hidden])) .hud { visibility: hidden; }
   .boot { transition: none; }
   .palette.is-open .palette-sheet { animation: none; }
 }
+
+/* ---------- 赫罗图（H-R Diagram）与多波段电磁波谱观测滤镜 ---------- */
+.cosmic-hr-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 6px;
+  border-radius: 6px;
+  background: rgba(5, 8, 15, 0.78);
+  border: 1px solid rgba(124, 140, 160, 0.22);
+}
+.cosmic-hr-info {
+  margin-top: 6px;
+  color: var(--text);
+  line-height: 1.48;
+}
+.sky-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sky-band-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+#celestial-map {
+  transition: filter 0.35s ease;
+}
+#celestial-map[data-band='infrared'] {
+  filter: sepia(0.78) hue-rotate(-34deg) saturate(2.2) contrast(1.18) brightness(1.06);
+}
+#celestial-map[data-band='radio'] {
+  filter: hue-rotate(142deg) saturate(1.85) contrast(1.25) brightness(0.98);
+}
+#celestial-map[data-band='xray'] {
+  filter: hue-rotate(218deg) saturate(2.35) contrast(1.38) brightness(1.12);
+}

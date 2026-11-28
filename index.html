@@ -144,6 +144,13 @@
       <button class="chip is-on" type="button" data-sky-layer="milkyway" aria-pressed="true">银河示意</button>
       <button class="chip" type="button" data-sky-layer="horizon" aria-pressed="false">地平线</button>
     </div>
+    <div class="sky-bands" role="group" aria-label="电磁波谱多波段观测滤镜">
+      <button class="chip is-on" type="button" data-sky-band="optical" aria-pressed="true">可见光</button>
+      <button class="chip" type="button" data-sky-band="infrared" aria-pressed="false">红外 JWST</button>
+      <button class="chip" type="button" data-sky-band="radio" aria-pressed="false">射电 FAST</button>
+      <button class="chip" type="button" data-sky-band="xray" aria-pressed="false">X 射线</button>
+    </div>
+    <p class="sky-band-note" id="sky-band-note">可见光（380–750 nm · 肉眼 / 哈勃）：按真实黑体色温呈现 5,044 颗恒星与星座。</p>
     <p class="sky-help">拖动旋转 · 滚轮或双指缩放 · 点星读取信息 · + / − 缩放 · 方向键平移</p>
   </aside>
   <section class="sky-selection" id="sky-selection" hidden aria-live="polite">
@@ -296,6 +303,7 @@
       <button class="chip is-on" data-lab-layer="continents" aria-pressed="true">大洲与城市</button>
       <button class="chip is-on" data-lab-layer="nightLights" aria-pressed="true">夜面灯光</button>
       <button class="chip is-on" data-lab-layer="aurora" aria-pressed="true">极光幕帘</button>
+      <button class="chip" data-lab-layer="magnetosphere" aria-pressed="false">磁层与太阳风</button>
       <button class="chip" data-lab-layer="winds" aria-pressed="false">大气风带</button>
       <button class="chip" data-lab-layer="plates" aria-pressed="false">板块与火山带</button>
       <button class="chip" data-lab-layer="currents" aria-pressed="false">全球洋流</button>
@@ -328,6 +336,7 @@
       <div><span>地月距离</span><b id="moon-lab-distance">—</b></div>
       <div><span>月球黄纬</span><b id="moon-lab-latitude">—</b></div>
       <div><span>食几何</span><b id="moon-lab-eclipse">—</b></div>
+      <div class="wide-readout"><span>海洋潮汐状态</span><b id="moon-lab-tide">—</b></div>
     </div>
   </section>
 
@@ -375,6 +384,7 @@
       <button class="chip is-on" data-moon-layer="nodes" aria-pressed="true">交点线</button>
       <button class="chip is-on" data-moon-layer="shadow" aria-pressed="true">影子锥</button>
       <button class="chip is-on" data-moon-layer="sunlight" aria-pressed="true">太阳光方向</button>
+      <button class="chip is-on" data-moon-layer="tides" aria-pressed="true">海洋潮汐隆起</button>
     </div>
   </section>
 
@@ -412,6 +422,7 @@
     <div><span>每日圈数</span><b id="orbit-revs">—</b></div>
     <div><span>覆盖足迹</span><b id="orbit-footprint">—</b></div>
     <div><span>主星星下点</span><b id="orbit-subsat">—</b></div>
+    <div class="wide-readout"><span>空间碎片密度</span><b id="orbit-debris-risk">—</b></div>
   </section>
 
   <section class="lab-section">
@@ -439,6 +450,7 @@
       <button class="chip is-on" data-orbit-layer="footprint" aria-pressed="true">扫描覆盖锥</button>
       <button class="chip is-on" data-orbit-layer="links" aria-pressed="true">星间链路</button>
       <button class="chip is-on" data-orbit-layer="groundTrack" aria-pressed="true">地面轨迹</button>
+      <button class="chip" data-orbit-layer="debris" aria-pressed="false">空间碎片带</button>
     </div>
   </section>
 
@@ -483,6 +495,12 @@
       <div><span>近似红移</span><b id="cosmic-hubble-z">—</b></div>
     </div>
     <p class="lab-note" id="cosmic-hubble-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>赫罗图 · H-R Diagram</span><b>点选恒星看演化分支</b></div>
+    <svg class="cosmic-hr-svg" id="cosmic-hr-svg" viewBox="0 0 280 168" role="img" aria-label="恒星赫罗图（光谱型与光度分布）"></svg>
+    <p class="lab-note cosmic-hr-info" id="cosmic-hr-info">—</p>
   </section>
 
   <p class="lab-note" id="cosmic-model-note"></p>

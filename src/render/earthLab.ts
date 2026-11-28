@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import type { PickableBody } from './solar.js';
 import type { GeoOverlay } from './geoVectors.js';
+import { dotSprite } from './textures.js';
 import { GEO_CITIES, GEO_LANDMARKS, type GeoCity } from '../data/geography.js';
 import { RAD_TO_DEG } from '../science/time.js';
 import {
@@ -24,6 +25,7 @@ export type EarthLabLayer =
   | 'continents'
   | 'nightLights'
   | 'aurora'
+  | 'magnetosphere'
   | 'winds'
   | 'plates'
   | 'currents'
@@ -163,6 +165,98 @@ export function createEarthLab(
   subsolar.add(subsolarDot, subsolarRing);
   root.add(subsolar);
 
+  // 3D 地球磁层偶极磁力线 + 向日面弓激波 + 太阳风粒子流（+Z 指向太阳）
+  const magnetosphere = new THREE.Group();
+  magnetosphere.name = 'earth-lab:magnetosphere';
+  magnetosphere.visible = false;
+  const innerFieldMat = new THREE.LineBasicMaterial({
+    color: 0x63c7ff,
+    transparent: true,
+    opacity: 0.42,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const outerFieldMat = new THREE.LineBasicMaterial({
+    color: 0x9b82ff,
+    transparent: true,
+    opacity: 0.34,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  for (const shell of [
+    { L: 2.05, mat: innerFieldMat },
+    { L: 2.95, mat: outerFieldMat },
+  ]) {
+    const planes = 12;
+    for (let p = 0; p < planes; p++) {
+      const phi = (p / planes) * Math.PI * 2;
+      const pts: THREE.Vector3[] = [];
+      for (let s = 0; s <= 44; s++) {
+        const lam = -1.16 + (s / 44) * 2.32;
+        const cosL = Math.cos(lam);
+        const r = shell.L * radius * cosL * cosL;
+        const x = r * cosL * Math.sin(phi);
+        let y = r * Math.sin(lam);
+        let z = r * cosL * Math.cos(phi);
+        if (z > 0) z *= 0.66;
+        else {
+          z *= 1.85;
+          y *= 1.08;
+        }
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      magnetosphere.add(lineFromPoints(pts, shell.mat));
+    }
+  }
+  const bowShockMat = new THREE.LineBasicMaterial({
+    color: 0xf2b33d,
+    transparent: true,
+    opacity: 0.52,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  for (const roll of [0, Math.PI / 3, (Math.PI * 2) / 3]) {
+    const pts: THREE.Vector3[] = [];
+    for (let i = -24; i <= 24; i++) {
+      const u = (i / 24) * 2.55;
+      const rho = Math.abs(u) * radius;
+      const z = (2.35 - 0.56 * u * u) * radius;
+      const sign = u < 0 ? -1 : 1;
+      pts.push(new THREE.Vector3(sign * rho * Math.cos(roll), sign * rho * Math.sin(roll), z));
+    }
+    magnetosphere.add(lineFromPoints(pts, bowShockMat));
+  }
+  const WIND_COUNT = 220;
+  const windPositions = new Float32Array(WIND_COUNT * 3);
+  const windSeeds = new Float32Array(WIND_COUNT * 3); // [phase, radial, angle]
+  let wSeed = 42019;
+  const nextRand = () => {
+    wSeed = (wSeed * 1664525 + 1013904223) >>> 0;
+    return wSeed / 4294967296;
+  };
+  for (let i = 0; i < WIND_COUNT; i++) {
+    windSeeds[i * 3] = nextRand();
+    windSeeds[i * 3 + 1] = 0.25 + nextRand() * 2.5;
+    windSeeds[i * 3 + 2] = nextRand() * Math.PI * 2;
+  }
+  const windGeo = new THREE.BufferGeometry();
+  windGeo.setAttribute('position', new THREE.BufferAttribute(windPositions, 3));
+  const windSprite = dotSprite(0.42, 32);
+  const windMat = new THREE.PointsMaterial({
+    color: 0xffd27a,
+    size: 4.2,
+    map: windSprite,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0.78,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const windPoints = new THREE.Points(windGeo, windMat);
+  windPoints.frustumCulled = false;
+  magnetosphere.add(windPoints);
+  root.add(magnetosphere);
+
   const observer = new THREE.Group();
   observer.name = 'earth-lab:observer';
   observer.visible = false;
@@ -183,6 +277,7 @@ export function createEarthLab(
   let continentsOn = true;
   let nightLightsOn = true;
   let auroraOn = true;
+  let magnetosphereOn = false;
   let windsOn = false;
   let platesOn = false;
   let currentsOn = false;
@@ -203,6 +298,7 @@ export function createEarthLab(
       geoOverlay.setBeaconsVisible(on && continentsOn);
       geoOverlay.setNightLightsVisible(on && nightLightsOn);
       geoOverlay.setAuroraVisible(on && auroraOn);
+      magnetosphere.visible = on && magnetosphereOn;
       geoOverlay.setWindsVisible(on && windsOn);
       geoOverlay.setPlatesVisible(on && platesOn);
       geoOverlay.setCurrentsVisible(on && currentsOn);
@@ -240,6 +336,10 @@ export function createEarthLab(
         auroraOn = on;
         geoOverlay.setAuroraVisible(on && root.visible);
       }
+      if (layer === 'magnetosphere') {
+        magnetosphereOn = on;
+        magnetosphere.visible = on && root.visible;
+      }
       if (layer === 'winds') {
         windsOn = on;
         geoOverlay.setWindsVisible(on && root.visible);
@@ -268,6 +368,23 @@ export function createEarthLab(
       orientDiscToDirection(terminator, sunDirection);
       subsolar.position.copy(sunDirection).multiplyScalar(radius * 1.012);
       orientDiscToDirection(subsolarRing, sunDirection);
+      if (magnetosphere.visible) {
+        orientDiscToDirection(magnetosphere, sunDirection);
+        const t = performance.now() * 0.00038;
+        for (let i = 0; i < WIND_COUNT; i++) {
+          const prog = (windSeeds[i * 3]! + t) % 1;
+          const z = (4.6 - prog * 9.8) * radius;
+          const baseR = windSeeds[i * 3 + 1]! * radius;
+          const ang = windSeeds[i * 3 + 2]!;
+          // 遇到向日面弓激波（z < 2.35R）时向外偏转绕过磁层顶
+          const shockR = z < 2.35 * radius ? Math.sqrt(Math.max(0, (2.35 * radius - z) / (0.56 / radius))) : 0;
+          const r = Math.max(baseR, shockR * 1.04 + 0.18 * radius);
+          windPositions[i * 3] = r * Math.cos(ang);
+          windPositions[i * 3 + 1] = r * Math.sin(ang);
+          windPositions[i * 3 + 2] = z;
+        }
+        (windGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      }
 
       // 将太阳方向变换到地球自转局部坐标系，驱动夜面城市灯光随晨昏线自适应亮暗
       const sunLocal = earthSunInTiltFrame(jd, obliquityDeg)
@@ -331,12 +448,13 @@ export function createEarthLab(
       grid.removeFromParent();
       observer.removeFromParent();
       root.traverse((object) => {
-        if (object instanceof THREE.Mesh || object instanceof THREE.Line) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           for (const material of materials) material.dispose();
         }
       });
+      windSprite.dispose();
       grid.traverse((object) => {
         if (object instanceof THREE.Line) object.geometry.dispose();
       });

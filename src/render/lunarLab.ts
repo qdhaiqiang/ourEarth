@@ -10,7 +10,7 @@ import {
   type MoonSunGeometry,
 } from '../science/lunar.js';
 
-export type MoonLabLayer = 'orbit' | 'nodes' | 'shadow' | 'sunlight';
+export type MoonLabLayer = 'orbit' | 'nodes' | 'shadow' | 'sunlight' | 'tides';
 
 export interface MoonLab {
   setVisible(on: boolean): void;
@@ -124,7 +124,39 @@ export function createMoonLab(earth: PickableBody, moon: PickableBody, orbitRadi
   const moonShadowGroup = new THREE.Group();
   moonShadowGroup.add(moonShadow);
 
-  root.add(orbit, nodes, sunlight, shadow, earthMoonLine, moonShadowGroup);
+  // 3D 海洋潮汐隆起（月球主引潮力 1.00× + 太阳引潮力 0.46× 叠加：大潮/小潮）
+  const tides = new THREE.Group();
+  tides.name = 'moon-lab:tides';
+  const tidalShellMat = new THREE.MeshBasicMaterial({
+    color: 0x5ad1c0,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const tidalShell = new THREE.Mesh(
+    new THREE.SphereGeometry(earth.radiusUnits, 32, 20),
+    tidalShellMat,
+  );
+  const tidalRingPts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * Math.PI * 2;
+    tidalRingPts.push(new THREE.Vector3(Math.cos(a) * earth.radiusUnits, 0, Math.sin(a) * earth.radiusUnits));
+  }
+  const tidalRingMat = new THREE.LineBasicMaterial({
+    color: 0x7ef2e2,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  });
+  const tidalRing = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(tidalRingPts), tidalRingMat);
+  tides.add(tidalShell, tidalRing);
+
+  root.add(orbit, nodes, sunlight, shadow, earthMoonLine, moonShadowGroup, tides);
+
+  const X_AXIS = new THREE.Vector3(1, 0, 0);
+  const tempMoonDir = new THREE.Vector3();
 
   function orientAwayFromSun(object: THREE.Object3D, sunDirection: THREE.Vector3): void {
     object.quaternion.setFromUnitVectors(UP, sunDirection.clone().negate());
@@ -142,19 +174,36 @@ export function createMoonLab(earth: PickableBody, moon: PickableBody, orbitRadi
         moonShadowGroup.visible = on;
       }
       if (layer === 'sunlight') sunlight.visible = on;
+      if (layer === 'tides') tides.visible = on;
     },
     update(jd) {
       const reading = moonSunGeometry(jd);
       const moonOffset = earthMoonOffsetScene(jd, orbitRadius);
+      const sunDir = earthSunDirectionScene(jd);
       root.position.copy(earth.group.position);
-      sunArrow.setDirection(earthSunDirectionScene(jd));
-      orientAwayFromSun(shadow, earthSunDirectionScene(jd));
+      sunArrow.setDirection(sunDir);
+      orientAwayFromSun(shadow, sunDir);
       earthMoonLine.geometry.setFromPoints([new THREE.Vector3(), moonOffset]);
       earthMoonLine.computeLineDistances();
       moonShadowGroup.position.copy(moonOffset);
-      orientAwayFromSun(moonShadowGroup, earthSunDirectionScene(jd));
+      orientAwayFromSun(moonShadowGroup, sunDir);
       orbit.rotation.y = (moonNodeLongitudeDeg(jd) - nodeLon) * Math.PI / 180;
       nodes.rotation.y = orbit.rotation.y;
+
+      // 更新 3D 海洋潮汐隆起：合成引潮力振幅 = sqrt(1 + 0.46² + 2*0.46*cos(2Δλ))
+      const twoDelta = (reading.elongationDeg * 2 * Math.PI) / 180;
+      const tidalFactor = Math.sqrt(1 + 0.46 * 0.46 + 2 * 0.46 * Math.cos(twoDelta)); // 0.54 (小潮) ~ 1.46 (大潮)
+      tempMoonDir.copy(moonOffset).normalize();
+      tides.quaternion.setFromUnitVectors(X_AXIS, tempMoonDir);
+      const stretch = 1.1 + 0.24 * tidalFactor;
+      const squeeze = 1.01 + 0.03 * (1.46 - tidalFactor);
+      tidalShell.scale.set(stretch, squeeze, squeeze);
+      tidalRing.scale.set(stretch * 1.015, 1, squeeze * 1.015);
+      // 大潮偏日冕青金高亮，小潮偏柔和蓝青
+      const isSpring = tidalFactor >= 1.25;
+      tidalShellMat.color.setHex(isSpring ? 0x7ef2e2 : 0x5ad1c0);
+      tidalShellMat.opacity = 0.16 + 0.11 * ((tidalFactor - 0.54) / 0.92);
+      tidalRingMat.color.setHex(isSpring ? 0xf2b33d : 0x5ad1c0);
       return reading;
     },
     moonDirectionScene(jd) {

@@ -502,6 +502,27 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
 
   const map = input<HTMLDivElement>('#celestial-map');
   const canvas = map.querySelector('canvas');
+
+  // K07 多波段电磁波谱观测滤镜（可见光 / 红外 JWST / 射电 FAST / X 射线 Chandra）
+  const BAND_INFO: Record<string, string> = {
+    optical: '可见光（380–750 nm · 肉眼 / 哈勃）：按真实黑体色温呈现 5,044 颗恒星与星座。',
+    infrared: '红外波段（0.7–30 μm · 韦伯 JWST）：穿透星际尘埃，突出低温红巨星与银盘尘埃热辐射（滤镜示意）。',
+    radio: '射电波段（21 cm 中性氢 · FAST 中国天眼 / ALMA）：凸显银河盘面射电背景与脉冲星天区（滤镜示意）。',
+    xray: 'X 射线波段（0.01–10 nm · 钱德拉 Chandra）：高对比蓝紫谱系模拟高能吸积盘与超新星遗迹视角（滤镜示意）。',
+  };
+  const bandNoteEl = root.querySelector<HTMLElement>('#sky-band-note');
+  const onBand = (event: Event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-sky-band]');
+    const band = button?.dataset.skyBand;
+    if (!band || !BAND_INFO[band]) return;
+    map.dataset.band = band;
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sky-band]')) {
+      const active = btn.dataset.skyBand === band;
+      btn.classList.toggle('is-on', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (bandNoteEl) bandNoteEl.textContent = BAND_INFO[band]!;
+  };
   const getCanvasPoint = (event: PointerEvent): [number, number] | null => {
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -546,6 +567,7 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
   lonInput.addEventListener('change', onLatLon);
   root.querySelector('.sky-cities')?.addEventListener('click', onCity);
   root.querySelector('.sky-layers')?.addEventListener('click', onLayer);
+  root.querySelector('.sky-bands')?.addEventListener('click', onBand);
   root.querySelector('#sky-selection-close')?.addEventListener('click', onCloseSelection);
   window.addEventListener('keydown', onKey);
   canvas?.addEventListener('pointerdown', onPointerDown);
@@ -568,6 +590,7 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
     lonInput.removeEventListener('change', onLatLon);
     root.querySelector('.sky-cities')?.removeEventListener('click', onCity);
     root.querySelector('.sky-layers')?.removeEventListener('click', onLayer);
+    root.querySelector('.sky-bands')?.removeEventListener('click', onBand);
     root.querySelector('#sky-selection-close')?.removeEventListener('click', onCloseSelection);
     window.removeEventListener('keydown', onKey);
     canvas?.removeEventListener('pointerdown', onPointerDown);

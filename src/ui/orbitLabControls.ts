@@ -42,6 +42,7 @@ export function createOrbitLabControls(handlers: OrbitLabHandlers): OrbitLabCont
   const revsEl = document.getElementById('orbit-revs')!;
   const footprintEl = document.getElementById('orbit-footprint')!;
   const subsatEl = document.getElementById('orbit-subsat')!;
+  const debrisRiskEl = document.getElementById('orbit-debris-risk');
   const noteEl = document.getElementById('orbit-preset-note')!;
   let open = false;
 
@@ -155,6 +156,19 @@ export function createOrbitLabControls(handlers: OrbitLabHandlers): OrbitLabCont
       const latNs = reading.primaryLatDeg >= 0 ? 'N' : 'S';
       const lonEw = reading.primaryLonDeg >= 0 ? 'E' : 'W';
       subsatEl.textContent = `${Math.abs(reading.primaryLatDeg).toFixed(1)}°${latNs}, ${Math.abs(reading.primaryLonDeg).toFixed(1)}°${lonEw}`;
+      if (debrisRiskEl) {
+        const alt = reading.config.altitudeKm;
+        debrisRiskEl.textContent =
+          alt >= 720 && alt <= 1080
+            ? '高危密集带（750–1050 km 碎片峰值）'
+            : alt >= 1150 && alt <= 1650
+              ? '次高峰碎片带（1200–1600 km）'
+              : alt >= 35400 && alt <= 36300
+                ? 'GEO 轨道 / 坟墓带邻区'
+                : alt >= 350 && alt < 720
+                  ? '中等密度（活跃低轨壳层）'
+                  : '相对低密度区';
+      }
     },
   };
 }

@@ -44,6 +44,7 @@ export function createMoonLabControls(handlers: MoonLabHandlers): MoonLabControl
   const distanceEl = document.getElementById('moon-lab-distance')!;
   const latitudeEl = document.getElementById('moon-lab-latitude')!;
   const eclipseEl = document.getElementById('moon-lab-eclipse')!;
+  const tideEl = document.getElementById('moon-lab-tide');
   const eventsWrap = document.getElementById('moon-events');
   let open = false;
 
@@ -118,6 +119,12 @@ export function createMoonLabControls(handlers: MoonLabHandlers): MoonLabControl
       latitudeEl.textContent = `${reading.position.latitudeDeg >= 0 ? '+' : ''}${reading.position.latitudeDeg.toFixed(2)}°`;
       eclipseEl.textContent = reading.eclipse;
       eclipseEl.classList.toggle('is-event', reading.eclipse !== '无食几何');
+      if (tideEl) {
+        const twoDelta = (reading.elongationDeg * 2 * Math.PI) / 180;
+        const tidalFactor = Math.sqrt(1 + 0.46 * 0.46 + 2 * 0.46 * Math.cos(twoDelta));
+        const label = tidalFactor >= 1.28 ? '大潮（朔望叠加）' : tidalFactor <= 0.78 ? '小潮（弦月抵消）' : '过渡平潮';
+        tideEl.textContent = `${label} · ${tidalFactor.toFixed(2)}×`;
+      }
       const nearest = PHASES.reduce((best, item) => {
         const distance = Math.abs(((reading.elongationDeg - item.elongation + 540) % 360) - 180);
         return distance < best.distance ? { name: item.name, distance } : best;
