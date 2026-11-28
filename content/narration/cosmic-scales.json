@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.cosmic-scales",
+  "unitId": "cosmic.scales",
+  "title": "银河系与宇宙尺度阶梯",
+  "language": "zh-CN",
+  "voice": "zh_CN-chaowen-medium",
+  "engine": "piper 1.8.0",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "estimatedDurationS": 63,
+  "facts": [
+    {
+      "key": "milkyWayDiameterLy",
+      "displayValue": "约 100,000 光年",
+      "src": "src.nasa-em-spectrum",
+      "method": "cited",
+      "note": "银河系银盘典型直径约 100,000 光年"
+    },
+    {
+      "key": "sunToGalacticCenterLy",
+      "displayValue": "约 26,000 光年",
+      "src": "src.nasa-solar-system-orbits",
+      "method": "cited",
+      "note": "太阳位于猎户臂内侧，距银心约 26,000 光年"
+    },
+    {
+      "key": "andromedaDistanceMly",
+      "displayValue": "约 254 万光年",
+      "src": "src.nasa-em-spectrum",
+      "method": "cited",
+      "note": "仙女座星系（M31）距银河系约 254 万光年，属于本星系群"
+    },
+    {
+      "key": "observableUniverseBly",
+      "displayValue": "约 930 亿光年",
+      "src": "src.nasa-em-spectrum",
+      "method": "cited",
+      "note": "可观测宇宙共动直径约 930 亿光年"
+    }
+  ],
+  "lines": [
+    {
+      "i": 1,
+      "text": "把镜头从太阳系一路拉远，我们所在的世界究竟有多大？",
+      "emphasis": "宇宙尺度",
+      "highlights": [
+        { "kind": "view", "target": "full" },
+        { "kind": "layer", "name": "galaxy", "on": true }
+      ]
+    },
+    {
+      "i": 2,
+      "text": "海王星之外还有柯伊伯带与包裹太阳系的奥尔特云，光飞出这里都要一年。",
+      "emphasis": "奥尔特云",
+      "highlights": [
+        { "kind": "view", "target": "oort" },
+        { "kind": "layer", "name": "oort", "on": true }
+      ]
+    },
+    {
+      "i": 3,
+      "text": "继续放大，太阳其实只是银河系千亿颗恒星中很普通的一员。",
+      "emphasis": "银河系",
+      "highlights": [
+        { "kind": "layer", "name": "realStars", "on": true }
+      ]
+    },
+    {
+      "i": 4,
+      "text": "银河系直径约 100,000 光年，太阳距银心大约 26,000 光年。",
+      "emphasis": "100,000 光年",
+      "highlights": []
+    },
+    {
+      "i": 5,
+      "text": "银河系并不孤单，距离最近的仙女座大星系远在约 254 万光年之外。",
+      "emphasis": "254 万光年",
+      "highlights": []
+    },
+    {
+      "i": 6,
+      "text": "我们与仙女座受引力束缚组成了本星系群，它不会被宇宙膨胀扯开。",
+      "emphasis": "引力束缚",
+      "highlights": []
+    },
+    {
+      "i": 7,
+      "text": "再往外，无数星系团织成纤维状宇宙网，可观测宇宙直径约 930 亿光年。",
+      "emphasis": "930 亿光年",
+      "highlights": []
+    },
+    {
+      "i": 8,
+      "text": "打开顶栏的宇宙尺度实验室，一级一级拉动滑杆，感受跨越二十多个数量级的震撼吧。",
+      "emphasis": "宇宙尺度实验室",
+      "highlights": []
+    }
+  ]
+}

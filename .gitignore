@@ -1,0 +1,12 @@
+.cpcache
+.shadow-cljs
+node_modules
+dist/
+.tts-venv/
+.vite/
+*.log
+.DS_Store
+.tts-models/
+public/assets/narration/
+
+g2pW/

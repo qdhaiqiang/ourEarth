@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>我们的地球 · 宇宙图集</title>
+<meta name="description" content="一件全屏运行的宇宙 + 星体 + 地理交互仪器：实时太阳系、地球地理与昼夜、月相与食、人造卫星轨道、真实星空与宇宙尺度阶梯。" />
+<meta name="theme-color" content="#050505" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/src/styles/atlas.css" />
+</head>
+<body>
+<!-- 满视口画布：任何包裹层都不得设置 max-width，见 docs/space-atlas-design/16 -->
+<canvas id="stage" aria-label="三维宇宙与地球画布" role="img"></canvas>
+
+<header class="topbar">
+  <a class="mark" href="/" data-route aria-label="返回太阳系探索">我们的地球<span class="mark-sub">COSMIC ATLAS</span></a>
+  <nav class="nav" id="main-nav" aria-label="主导航">
+    <a href="/" data-route data-route-name="home">太阳系</a>
+    <a href="/lab/earth/" data-route data-route-name="earth-lab">地球地理</a>
+    <a href="/lab/moon/" data-route data-route-name="moon-lab">月相与食</a>
+    <a href="/lab/orbits/" data-route data-route-name="orbit-lab">卫星轨道</a>
+    <a href="/lab/cosmic/" data-route data-route-name="cosmic-lab">宇宙尺度</a>
+    <a href="/sky/" data-route data-route-name="sky">真实星空</a>
+    <a href="/atlas/" data-route data-route-name="atlas">知识星图</a>
+  </nav>
+  <div class="viewbar" role="group" aria-label="太阳系观测尺度">
+    <button class="chip" data-view="inner" aria-pressed="false">内行星</button>
+    <button class="chip is-on" data-view="full" aria-pressed="true">全景</button>
+    <button class="chip" data-view="transneptunian" aria-pressed="false">海王星外</button>
+    <button class="chip" data-view="oort" aria-pressed="false">奥尔特云</button>
+    <button class="chip" data-view="compare" aria-pressed="false">大小对比</button>
+  </div>
+  <div class="topbar-right">
+    <button class="ghost" id="palette-btn" aria-label="全局检索（Mac 按 ⌘K，Windows 按 Ctrl+K）">检索 <kbd>⌘K</kbd></button>
+    <button class="ghost" id="settings-btn" aria-expanded="false" aria-controls="settings-popover" aria-label="打开主题、字号与偏好设置">外观与设置</button>
+    <button class="ghost" id="local-btn" aria-label="打开本地收藏与存档">本地数据</button>
+    <button class="ghost nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav">导航</button>
+  </div>
+</header>
+
+<!-- 统一外观与偏好设置浮层（主题 / 字号 / 画质 / 声音 / 截图） -->
+<aside class="settings-popover" id="settings-popover" hidden aria-label="外观与偏好设置">
+  <div class="settings-head">
+    <div><span class="k">DISPLAY &amp; PREFS</span><strong>外观与仪器偏好</strong></div>
+    <button class="ghost" id="settings-close" type="button" aria-label="关闭设置面板">×</button>
+  </div>
+  <section class="settings-group">
+    <div class="settings-label"><span>观测主题</span></div>
+    <div class="settings-grid" role="group" aria-label="选择观测主题">
+      <button class="chip is-on" type="button" data-theme-opt="void" aria-pressed="true">深空日冕</button>
+      <button class="chip" type="button" data-theme-opt="red" aria-pressed="false">天文台红光</button>
+      <button class="chip" type="button" data-theme-opt="cyber" aria-pressed="false">星舰全息</button>
+      <button class="chip" type="button" data-theme-opt="daylight" aria-pressed="false">极昼浅色</button>
+    </div>
+  </section>
+  <section class="settings-group">
+    <div class="settings-label"><span>界面字号</span></div>
+    <div class="settings-grid" role="group" aria-label="选择界面字号">
+      <button class="chip" type="button" data-font-opt="sm" aria-pressed="false">紧凑 90%</button>
+      <button class="chip is-on" type="button" data-font-opt="md" aria-pressed="true">标准 100%</button>
+      <button class="chip" type="button" data-font-opt="lg" aria-pressed="false">放大 115%</button>
+      <button class="chip" type="button" data-font-opt="xl" aria-pressed="false">大字 130%</button>
+    </div>
+  </section>
+  <section class="settings-group">
+    <div class="settings-label"><span>渲染与声音</span></div>
+    <div class="settings-toggles">
+      <button class="ghost" type="button" id="quality-btn" aria-pressed="true">画质：高</button>
+      <button class="ghost" type="button" id="ambience-btn" aria-pressed="false">氛围音：关</button>
+      <button class="ghost" type="button" id="sound-btn" aria-pressed="false">音效：关</button>
+    </div>
+  </section>
+  <section class="settings-group">
+    <div class="settings-label"><span>观测卡片与大屏巡航</span></div>
+    <button class="cta settings-snap-btn" type="button" id="snapshot-btn">导出高清观星截图（PNG）</button>
+    <button class="ghost settings-snap-btn" type="button" id="tour-start-btn" style="margin-top:6px">启动电影级自动巡航（Esc 退出）</button>
+    <p class="settings-status" id="snapshot-status" role="status"></p>
+  </section>
+</aside>
+
+<section class="route-notice" id="route-notice" hidden role="status">
+  <span class="k">ROUTE 404</span>
+  <h1>这个坐标还没有星图</h1>
+  <p>路径可能已更改，或者这片区域尚未开放。回到太阳系探索继续出发。</p>
+  <a class="ghost" href="/" data-route>返回探索</a>
+</section>
+
+<section class="route-notice" id="webgl-fallback" hidden role="alert">
+  <span class="k">WEBGL FALLBACK</span>
+  <h1>当前环境未启用 WebGL 3D 画布</h1>
+  <p id="webgl-fallback-reason">你仍可切换至不依赖 WebGL 的 2D 真实星空与知识星图继续探索。</p>
+  <div class="fallback-actions">
+    <a class="cta" href="/sky/" data-route>打开 2D 真实星空</a>
+    <a class="ghost" href="/atlas/" data-route>打开知识星图</a>
+  </div>
+</section>
+
+<section class="sky-page" id="sky-page" hidden aria-labelledby="sky-title">
+  <div class="sky-chart" id="celestial-map" role="img" aria-label="真实亮星与国际星座连线组成的交互星图"></div>
+  <div class="sky-heading">
+    <span class="k">CELESTIAL CHART / J2000</span>
+    <h1 id="sky-title">抬头，找到你的坐标。</h1>
+    <p>5044 颗真实恒星 · 89 组国际星座连线</p>
+  </div>
+  <div class="sky-status" id="sky-status" role="status">正在装载星图…</div>
+  <aside class="sky-panel" aria-label="观测条件与图层">
+    <div class="sky-panel-head">
+      <div><span class="k">OBSERVATION</span><strong>观测条件</strong></div>
+      <button class="ghost" id="sky-now" type="button">此刻</button>
+    </div>
+    <div class="sky-fields">
+      <label class="sky-field wide">当地日期与时间
+        <input id="sky-date" type="datetime-local" step="60" />
+      </label>
+      <label class="sky-field">UTC 偏移
+        <select id="sky-timezone">
+          <option value="-720">UTC−12</option><option value="-600">UTC−10</option><option value="-480">UTC−08</option>
+          <option value="-300">UTC−05</option><option value="0">UTC±00</option><option value="60">UTC+01</option>
+          <option value="120">UTC+02</option><option value="330">UTC+05:30</option><option value="480">UTC+08</option>
+          <option value="540">UTC+09</option><option value="600">UTC+10</option><option value="780">UTC+13</option>
+        </select>
+      </label>
+      <label class="sky-field">纬度
+        <input id="sky-lat" type="number" min="-90" max="90" step="0.01" value="31.20" />
+      </label>
+      <label class="sky-field">经度
+        <input id="sky-lon" type="number" min="-180" max="180" step="0.01" value="121.50" />
+      </label>
+    </div>
+    <div class="sky-cities" role="group" aria-label="城市预设">
+      <button class="chip is-on" type="button" data-sky-city="shanghai">上海</button>
+      <button class="chip" type="button" data-sky-city="beijing">北京</button>
+      <button class="chip" type="button" data-sky-city="newyork">纽约</button>
+      <button class="chip" type="button" data-sky-city="sydney">悉尼</button>
+    </div>
+    <div class="sky-layers" role="group" aria-label="星图图层">
+      <button class="chip is-on" type="button" data-sky-layer="stars" aria-pressed="true">恒星</button>
+      <button class="chip is-on" type="button" data-sky-layer="names" aria-pressed="true">星名</button>
+      <button class="chip is-on" type="button" data-sky-layer="constellations" aria-pressed="true">星座</button>
+      <button class="chip is-on" type="button" data-sky-layer="grid" aria-pressed="true">坐标网</button>
+      <button class="chip is-on" type="button" data-sky-layer="milkyway" aria-pressed="true">银河示意</button>
+      <button class="chip" type="button" data-sky-layer="horizon" aria-pressed="false">地平线</button>
+    </div>
+    <p class="sky-help">拖动旋转 · 滚轮或双指缩放 · 点星读取信息 · + / − 缩放 · 方向键平移</p>
+  </aside>
+  <section class="sky-selection" id="sky-selection" hidden aria-live="polite">
+    <button class="ghost" id="sky-selection-close" type="button" aria-label="取消星体选择">×</button>
+    <span class="k" id="sky-selection-id">HIP</span>
+    <h2 id="sky-selection-name">—</h2>
+    <dl>
+      <div><dt>视星等</dt><dd id="sky-selection-mag">—</dd></div>
+      <div><dt>赤经 / 赤纬</dt><dd id="sky-selection-coord">—</dd></div>
+      <div><dt>光谱型</dt><dd id="sky-selection-spectral">—</dd></div>
+    </dl>
+  </section>
+  <details class="sky-catalog">
+    <summary>亮星目录 <span id="sky-catalog-count">0</span></summary>
+    <div class="sky-catalog-list" id="sky-catalog-list" role="group" aria-label="可选择的最亮恒星"></div>
+  </details>
+  <p class="sky-credit">恒星：XHIP / d3-celestial · 星座：IAU · 银河带为示意，不是观测图像</p>
+  <noscript><p class="sky-fallback">交互星图需要 JavaScript。最亮恒星包括天狼星、老人星、大角星、织女星、五车二、参宿七、南河三、水委一。</p></noscript>
+</section>
+
+<!-- 四角 HUD 读数 -->
+<div class="hud hud-left" id="hud-epoch">
+  <div class="readout"><span class="k">EPOCH</span><span class="v" id="ro-date">—</span></div>
+  <div class="readout"><span class="k">FRAME</span><span class="v" id="ro-frame">日心黄道 · J2000</span></div>
+  <div class="readout"><span class="k">JD</span><span class="v" id="ro-jd">—</span></div>
+</div>
+
+<div class="hud hud-right" id="hud-scale">
+  <div class="readout"><span class="k">RECORDS</span><span class="v" id="ro-bodies">—</span></div>
+  <div class="readout"><span class="k">VIEW</span><span class="v" id="ro-view">全景</span></div>
+  <div class="readout"><span class="k">CAM NEAR/ FAR</span><span class="v" id="ro-clip">—</span></div>
+</div>
+
+<div class="hud hud-focus" id="hud-focus" hidden>
+  <div class="focus-name" id="focus-name"></div>
+  <div class="focus-meta" id="focus-meta"></div>
+  <div class="focus-interior" id="focus-interior" hidden></div>
+  <div class="focus-actions">
+    <button class="ghost" id="focus-sky-star" hidden>在 2D 星图查看</button>
+    <button class="ghost" id="focus-cutaway" hidden aria-pressed="false">内部剖面</button>
+    <button class="ghost" id="focus-narrate" hidden>听这个</button>
+    <button class="ghost" id="focus-follow" aria-pressed="false">跟随</button>
+    <button class="ghost" id="focus-close">收起</button>
+  </div>
+</div>
+
+<!-- 地球地理与昼夜四季实验室 -->
+<aside class="earth-lab" id="earth-lab" hidden aria-label="地球地理与昼夜实验">
+  <div class="lab-head">
+    <div><span class="k">EARTH GEO LAB</span><strong>地球地理与昼夜</strong></div>
+    <div class="lab-head-actions">
+      <button class="ghost lab-collapse" type="button" aria-expanded="true" aria-label="收起或展开面板">收起</button>
+      <button class="ghost" id="earth-lab-close" aria-label="关闭地球地理实验">×</button>
+    </div>
+  </div>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>公转节气</span><b id="lab-date">—</b></div>
+    <div class="lab-seasons" role="group" aria-label="节气跳转">
+      <button class="chip" data-season="0">春分</button>
+      <button class="chip" data-season="90">夏至</button>
+      <button class="chip" data-season="180">秋分</button>
+      <button class="chip" data-season="270">冬至</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>全球地标与坐标</span><b id="lab-city">上海</b></div>
+    <div class="lab-coords">
+      <label>纬度 <input id="lab-lat" type="number" min="-90" max="90" step="0.1" value="31.23" />°</label>
+      <label>经度 <input id="lab-lon" type="number" min="-180" max="180" step="0.1" value="121.47" />°</label>
+    </div>
+    <div class="lab-cities" id="lab-cities" role="group" aria-label="全球地理城市预设"></div>
+    <div class="lab-label" style="margin-top:8px"><span>自然地貌极值</span><b>海拔 / 深度奇观</b></div>
+    <div class="lab-cities" id="lab-landmarks" role="group" aria-label="全球自然奇观地标"></div>
+    <div class="lab-actions">
+      <button class="ghost" id="lab-focus-observer">对准观察点</button>
+      <button class="ghost" id="lab-focus-subsolar">对准直射点</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>地方太阳时</span><b id="lab-time">—</b></div>
+    <input class="lab-time" id="lab-time-range" type="range" min="0" max="24" step="0.05" value="12" aria-label="地方太阳时" />
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>地轴倾角沙盒</span><b id="lab-tilt-val">23.44°（真实）</b></div>
+    <input class="lab-time" id="lab-tilt-range" type="range" min="0" max="90" step="0.5" value="23.44" aria-label="地轴倾角沙盒" />
+    <div class="lab-seasons" role="group" aria-label="地轴倾角预设">
+      <button class="chip" data-tilt-preset="0">0° 无四季</button>
+      <button class="chip is-on" data-tilt-preset="23.44">23.44° 真实</button>
+      <button class="chip" data-tilt-preset="45">45° 极端</button>
+      <button class="chip" data-tilt-preset="90">90° 躺转</button>
+    </div>
+  </section>
+
+  <section class="lab-readouts" aria-live="polite">
+    <div><span>太阳高度</span><b id="lab-altitude">—</b></div>
+    <div><span>太阳方位</span><b id="lab-azimuth">—</b></div>
+    <div><span>昼夜状态</span><b id="lab-phase">—</b></div>
+    <div><span>所属五带</span><b id="lab-climate-zone">—</b></div>
+    <div><span>估算时区</span><b id="lab-timezone">—</b></div>
+    <div><span>昼长</span><b id="lab-day-length">—</b></div>
+    <div><span>日出 / 日落</span><b><span id="lab-sunrise" class="inline-v">—</span> / <span id="lab-sunset" class="inline-v">—</span></b></div>
+    <div><span>太阳赤纬</span><b id="lab-declination">—</b></div>
+    <div class="wide-readout"><span>太阳直射地理坐标</span><b id="lab-subsolar">—</b></div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>时间流速</span><b>自转与公转严格联动</b></div>
+    <div class="lab-speeds" role="group" aria-label="时间流速">
+      <button class="chip" data-lab-speed="0.0416667">1 小时/秒</button>
+      <button class="chip" data-lab-speed="0.25">6 小时/秒</button>
+      <button class="chip" data-lab-speed="1">1 天/秒</button>
+      <button class="chip" data-lab-speed="7">7 天/秒</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>球面大圆航线与测距</span></div>
+    <div class="lab-actions">
+      <button class="ghost" type="button" id="lab-route-toggle" aria-pressed="false">两点测距：关</button>
+      <button class="ghost" type="button" id="lab-route-clear" hidden>清除航线</button>
+    </div>
+    <div class="lab-cities" style="margin-top:6px" role="group" aria-label="快捷大圆航线预设">
+      <button class="chip" type="button" data-route-preset="shanghai:newyork">上海 → 纽约</button>
+      <button class="chip" type="button" data-route-preset="beijing:london">北京 → 伦敦</button>
+      <button class="chip" type="button" data-route-preset="tokyo:sydney">东京 → 悉尼</button>
+    </div>
+    <div class="lab-route-card" id="lab-route-card" hidden>
+      <div class="lab-route-title" id="lab-route-title">—</div>
+      <div class="lab-readouts">
+        <div><span>大圆距离</span><b id="lab-route-dist">—</b></div>
+        <div><span>理论直飞</span><b id="lab-route-flight">—</b></div>
+        <div><span>初始航向</span><b id="lab-route-bearing">—</b></div>
+        <div><span>太阳时差</span><b id="lab-route-tz">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>地理图层</span></div>
+    <div class="lab-layers" role="group" aria-label="地球地理图层">
+      <button class="chip is-on" data-lab-layer="continents" aria-pressed="true">大洲与城市</button>
+      <button class="chip is-on" data-lab-layer="nightLights" aria-pressed="true">夜面灯光</button>
+      <button class="chip is-on" data-lab-layer="aurora" aria-pressed="true">极光幕帘</button>
+      <button class="chip" data-lab-layer="winds" aria-pressed="false">大气风带</button>
+      <button class="chip" data-lab-layer="plates" aria-pressed="false">板块与火山带</button>
+      <button class="chip" data-lab-layer="currents" aria-pressed="false">全球洋流</button>
+      <button class="chip is-on" data-lab-layer="grid" aria-pressed="true">经纬与回归线</button>
+      <button class="chip is-on" data-lab-layer="terminator" aria-pressed="true">晨昏圈</button>
+      <button class="chip is-on" data-lab-layer="subsolar" aria-pressed="true">直射点</button>
+      <button class="chip is-on" data-lab-layer="observer" aria-pressed="true">观察点</button>
+    </div>
+  </section>
+
+  <p class="lab-note">可直接点击 3D 地球表面拾取任意经纬度并自动吸附地标城市；夜面城市灯光随晨昏线实时点亮。太阳高度与昼长由历元与地轴倾角实算。</p>
+</aside>
+
+<!-- 月相与食几何实验室 -->
+<aside class="moon-lab" id="moon-lab" hidden aria-label="月相与食几何实验">
+  <div class="lab-head">
+    <div><span class="k">MOON LAB</span><strong>月相与食几何</strong></div>
+    <div class="lab-head-actions">
+      <button class="ghost lab-collapse" type="button" aria-expanded="true" aria-label="收起或展开面板">收起</button>
+      <button class="ghost" id="moon-lab-close" aria-label="关闭月相与食实验">×</button>
+    </div>
+  </div>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>当前历元</span><b id="moon-lab-date">—</b></div>
+    <div class="lab-readouts">
+      <div><span>月相</span><b id="moon-lab-phase">—</b></div>
+      <div><span>亮面比例</span><b id="moon-lab-illumination">—</b></div>
+      <div><span>日月黄经差</span><b id="moon-lab-elongation">—</b></div>
+      <div><span>地月距离</span><b id="moon-lab-distance">—</b></div>
+      <div><span>月球黄纬</span><b id="moon-lab-latitude">—</b></div>
+      <div><span>食几何</span><b id="moon-lab-eclipse">—</b></div>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>跳到主要月相</span><b>连续日期仍可拖动</b></div>
+    <div class="lab-seasons" role="group" aria-label="主要月相">
+      <button class="chip" data-moon-phase="0">新月</button>
+      <button class="chip" data-moon-phase="45">娥眉月</button>
+      <button class="chip" data-moon-phase="90">上弦月</button>
+      <button class="chip" data-moon-phase="135">盈凸月</button>
+      <button class="chip" data-moon-phase="180">满月</button>
+      <button class="chip" data-moon-phase="225">亏凸月</button>
+      <button class="chip" data-moon-phase="270">下弦月</button>
+      <button class="chip" data-moon-phase="315">残月</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>2025–2035 天象时刻表</span><b>一键穿越食甚</b></div>
+    <div class="lab-cities" id="moon-events" role="group" aria-label="经典日食月食天象预设"></div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>观察视角</span></div>
+    <div class="lab-actions">
+      <button class="ghost is-on" data-moon-view="space" aria-pressed="true">太空视角</button>
+      <button class="ghost" data-moon-view="earth" aria-pressed="false">地球视角</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>时间流速</span><b>月相与轨道共用同一历元</b></div>
+    <div class="lab-speeds" role="group" aria-label="月相实验时间流速">
+      <button class="chip" data-moon-speed="0.0416667">1 小时/秒</button>
+      <button class="chip" data-moon-speed="0.25">6 小时/秒</button>
+      <button class="chip" data-moon-speed="1">1 天/秒</button>
+      <button class="chip" data-moon-speed="7">7 天/秒</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>几何图层</span></div>
+    <div class="lab-layers" role="group" aria-label="月相实验图层">
+      <button class="chip is-on" data-moon-layer="orbit" aria-pressed="true">月球轨道</button>
+      <button class="chip is-on" data-moon-layer="nodes" aria-pressed="true">交点线</button>
+      <button class="chip is-on" data-moon-layer="shadow" aria-pressed="true">影子锥</button>
+      <button class="chip is-on" data-moon-layer="sunlight" aria-pressed="true">太阳光方向</button>
+    </div>
+  </section>
+
+  <p class="lab-note">模型：Meeus 截断级数。食判定只表示地心几何条件，不预测具体地点、时间或观测安全性。画面距离为可读性放大。</p>
+</aside>
+
+<!-- 人造卫星与近地轨道实验室 -->
+<aside class="orbit-lab" id="orbit-lab" hidden aria-label="卫星与近地轨道实验">
+  <div class="lab-head">
+    <div><span class="k">ORBITAL SANDBOX</span><strong>卫星与近地轨道</strong></div>
+    <div class="lab-head-actions">
+      <button class="ghost lab-collapse" type="button" aria-expanded="true" aria-label="收起或展开面板">收起</button>
+      <button class="ghost" id="orbit-lab-close" aria-label="关闭卫星轨道实验">×</button>
+    </div>
+  </div>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>典型航天任务预设</span></div>
+    <div class="lab-cities" id="orbit-presets" role="group" aria-label="卫星轨道预设"></div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>轨道高度（对数调节）</span><b id="orbit-alt-val">550 km</b></div>
+    <input class="lab-time" id="orbit-alt-range" type="range" min="2.21" max="4.65" step="0.01" value="2.74" aria-label="轨道高度" />
+    <div class="lab-label" style="margin-top:10px"><span>轨道倾角</span><b id="orbit-inc-val">53.0°</b></div>
+    <input class="lab-time" id="orbit-inc-range" type="range" min="0" max="110" step="0.5" value="53" aria-label="轨道倾角" />
+    <div class="lab-label" style="margin-top:10px"><span>星座规模</span><b id="orbit-count-val">144 颗 · 12 轨道面</b></div>
+    <input class="lab-time" id="orbit-count-range" type="range" min="1" max="240" step="1" value="144" aria-label="星座卫星数量" />
+  </section>
+
+  <section class="lab-readouts" aria-live="polite">
+    <div><span>轨道类型</span><b id="orbit-regime">—</b></div>
+    <div><span>轨道速度</span><b id="orbit-velocity">—</b></div>
+    <div><span>轨道周期</span><b id="orbit-period">—</b></div>
+    <div><span>每日圈数</span><b id="orbit-revs">—</b></div>
+    <div><span>覆盖足迹</span><b id="orbit-footprint">—</b></div>
+    <div><span>主星星下点</span><b id="orbit-subsat">—</b></div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>观察视角</span><b>可切第一人称贴地飞掠</b></div>
+    <div class="lab-actions">
+      <button class="ghost is-on" type="button" data-orbit-view="global" aria-pressed="true">全局轨道视角</button>
+      <button class="ghost" type="button" data-orbit-view="fpv" aria-pressed="false">空间站舱外视角</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>推进倍速</span><b>相对实时倍率</b></div>
+    <div class="lab-speeds" role="group" aria-label="卫星仿真倍速">
+      <button class="chip" data-orbit-speed="1">×1 实时</button>
+      <button class="chip is-on" data-orbit-speed="120">×120</button>
+      <button class="chip" data-orbit-speed="600">×600</button>
+      <button class="chip" data-orbit-speed="1800">×1800</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>轨道图层</span></div>
+    <div class="lab-layers" role="group" aria-label="卫星实验图层">
+      <button class="chip is-on" data-orbit-layer="rings" aria-pressed="true">轨道环</button>
+      <button class="chip is-on" data-orbit-layer="footprint" aria-pressed="true">扫描覆盖锥</button>
+      <button class="chip is-on" data-orbit-layer="links" aria-pressed="true">星间链路</button>
+      <button class="chip is-on" data-orbit-layer="groundTrack" aria-pressed="true">地面轨迹</button>
+    </div>
+  </section>
+
+  <p class="lab-note" id="orbit-preset-note">M1 二体开普勒圆轨道模型，速度、周期与覆盖足迹由 WGS84 引力常数实时计算；不代表实时 TLE 或避碰决策。</p>
+</aside>
+
+<!-- 宇宙尺度阶梯实验室 -->
+<aside class="cosmic-lab" id="cosmic-lab" hidden aria-label="宇宙尺度阶梯">
+  <div class="lab-head">
+    <div><span class="k">COSMIC SCALE LADDER</span><strong>宇宙尺度阶梯</strong></div>
+    <div class="lab-head-actions">
+      <button class="ghost lab-collapse" type="button" aria-expanded="true" aria-label="收起或展开面板">收起</button>
+      <button class="ghost" id="cosmic-lab-close" aria-label="关闭宇宙尺度阶梯">×</button>
+    </div>
+  </div>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>尺度穿梭</span><b id="cosmic-stop-title">银河系 · MILKY WAY</b></div>
+    <input class="lab-time" id="cosmic-scale-range" type="range" min="0" max="5" step="1" value="3" aria-label="宇宙尺度层级" />
+    <div class="lab-cities" id="cosmic-stops" role="group" aria-label="宇宙尺度站点" style="margin-top:8px"></div>
+  </section>
+
+  <section class="lab-readouts" aria-live="polite">
+    <div><span>典型跨度</span><b id="cosmic-span">—</b></div>
+    <div><span>光行时间</span><b id="cosmic-light-time">—</b></div>
+    <div class="wide-readout"><span>尺度断点</span><b id="cosmic-breakpoint">—</b></div>
+    <div class="wide-readout"><span>引力与膨胀边界</span><b id="cosmic-bound">—</b></div>
+  </section>
+
+  <section class="lab-section">
+    <p class="cosmic-summary" id="cosmic-summary"></p>
+    <div style="margin-top:10px">
+      <button class="ghost" id="cosmic-expand-btn" aria-pressed="false" disabled>宇宙膨胀示意：关</button>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>哈勃退行速度测算</span><b id="cosmic-hubble-dist">100 百万光年</b></div>
+    <input class="lab-time" id="cosmic-hubble-range" type="range" min="1" max="1500" step="1" value="100" aria-label="星系距离（百万光年）" />
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>退行速度</span><b id="cosmic-hubble-vel">—</b></div>
+      <div><span>近似红移</span><b id="cosmic-hubble-z">—</b></div>
+    </div>
+    <p class="lab-note" id="cosmic-hubble-note"></p>
+  </section>
+
+  <p class="lab-note" id="cosmic-model-note"></p>
+</aside>
+
+<!-- 讲解层 -->
+<div class="narration" id="narration" hidden>
+  <div class="narration-head">
+    <span class="k">NARRATION</span>
+    <span class="v" id="narr-title">—</span>
+    <span class="v" id="narr-voice">—</span>
+    <span class="v time" id="narr-time">0:00 / 0:00</span>
+  </div>
+  <p class="caption" id="narr-caption"></p>
+  <div class="narration-actions">
+    <button class="ghost" id="narr-pause">暂停</button>
+    <button class="ghost" id="narr-stop">结束讲解</button>
+    <button class="ghost" id="narr-sources" aria-pressed="false">依据</button>
+  </div>
+  <ul class="narration-sources" id="narr-sources-list" hidden></ul>
+</div>
+
+<!-- 底部仪器条：播放、多档倍速、时间轴与图层 -->
+<div class="dock">
+  <div class="dock-row">
+    <button class="ghost" id="play-btn" aria-label="暂停或继续时间推进">‖</button>
+    <div class="dock-speeds" role="group" aria-label="太阳系时间流速">
+      <button class="chip" data-dock-speed="-10" aria-pressed="false">−10天</button>
+      <button class="chip" data-dock-speed="0.1" aria-pressed="false">×0.1</button>
+      <button class="chip is-on" data-dock-speed="1" aria-pressed="true">1天</button>
+      <button class="chip" data-dock-speed="10" aria-pressed="false">10天</button>
+      <button class="chip" data-dock-speed="60" aria-pressed="false">60天</button>
+      <button class="chip" data-dock-speed="365" aria-pressed="false">1年/秒</button>
+    </div>
+    <input class="timeline" id="timeline" type="range" min="0" max="1000" value="500"
+           aria-label="时间轴：从 1900 到 2050" />
+    <span class="speed" id="speed-label">1 天 / 秒</span>
+    <button class="ghost" id="now-btn">回到现在</button>
+  </div>
+  <div class="dock-row layers">
+    <span class="k">图层</span>
+    <button class="chip is-on" data-layer="orbits">轨道</button>
+    <button class="chip" data-layer="axis">地轴</button>
+    <button class="chip is-on" data-layer="belts">小行星带</button>
+    <button class="chip is-on" data-layer="kuiper">柯伊伯带</button>
+    <button class="chip is-on" data-layer="oort">奥尔特云</button>
+    <button class="chip is-on" data-layer="labels">标签</button>
+    <button class="chip is-on" data-layer="galaxy">银河带</button>
+    <button class="chip" data-layer="realStars" aria-pressed="false">真实星表</button>
+    <button class="chip" data-layer="constellations" aria-pressed="false">星座连线</button>
+    <button class="chip" data-layer="probes" aria-pressed="false">深空探测器</button>
+    <button class="chip" data-layer="comet" aria-pressed="false">哈雷彗星</button>
+    <button class="chip" id="transfer-toggle" aria-pressed="false">地火发射</button>
+  </div>
+</div>
+
+<!-- 地火霍曼转移发射窗口模拟器 -->
+<aside class="transfer-panel" id="transfer-panel" hidden aria-label="地火霍曼转移发射窗口">
+  <div class="lab-head">
+    <div><span class="k">HOHMANN TRANSFER</span><strong>地火发射窗口</strong></div>
+    <button class="ghost" id="transfer-close" type="button" aria-label="关闭地火发射面板">×</button>
+  </div>
+  <div class="lab-readouts">
+    <div><span>当前地火相位角</span><b id="transfer-phase">—</b></div>
+    <div><span>理想发射相位角</span><b>+44.3°</b></div>
+    <div><span>霍曼飞行耗时</span><b>258.9 天</b></div>
+    <div><span>窗口状态</span><b id="transfer-status">—</b></div>
+  </div>
+  <div class="lab-actions" style="margin-top:10px">
+    <button class="ghost" type="button" id="transfer-jump-btn">跳至下一次窗口</button>
+    <button class="cta" type="button" id="transfer-launch-btn">点火发射探测器</button>
+  </div>
+  <p class="lab-note" id="transfer-progress" style="margin-top:8px">每隔约 26 个月火星领先地球约 44.3°，此时沿霍曼转移椭圆消耗燃料最少（Δv ≈ 5.59 km/s）。</p>
+</aside>
+
+<!-- 电影级自动巡航字幕条 -->
+<aside class="tour-bar" id="tour-bar" hidden aria-label="电影级自动巡航">
+  <div>
+    <span class="k" id="tour-kicker">CINEMATIC TOUR</span>
+    <strong id="tour-title">—</strong>
+    <p id="tour-sub">—</p>
+  </div>
+  <div class="tour-actions">
+    <button class="ghost" type="button" id="tour-next">下一幕</button>
+    <button class="ghost" type="button" id="tour-exit">退出巡航</button>
+  </div>
+</aside>
+
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-title">正在装配仪器</div>
+    <ul class="boot-steps" id="boot-steps"></ul>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+  </div>
+</div>
+
+<!-- 检索面板 -->
+<div class="palette" id="palette" hidden>
+  <div class="palette-sheet" role="dialog" aria-modal="true" aria-label="全局检索">
+    <input class="palette-input" id="palette-input" type="text" autocomplete="off" spellcheck="false"
+           placeholder="搜天体、实验室、地理城市、星链、天宫、银河系…" aria-label="检索关键词" />
+    <div class="palette-filters" id="palette-filters" role="group" aria-label="检索分类">
+      <button class="chip is-on" data-filter="all" aria-pressed="true">全部</button>
+      <button class="chip" data-filter="lab" aria-pressed="false">实验室</button>
+      <button class="chip" data-filter="event" aria-pressed="false">天象</button>
+      <button class="chip" data-filter="narration" aria-pressed="false">讲解</button>
+      <button class="chip" data-filter="body" aria-pressed="false">天体</button>
+      <button class="chip" data-filter="city" aria-pressed="false">地理</button>
+      <button class="chip" data-filter="knowledge" aria-pressed="false">星图</button>
+      <button class="chip" data-filter="view" aria-pressed="false">视角</button>
+    </div>
+    <ul class="palette-list" id="palette-list" role="listbox" aria-label="检索结果"></ul>
+    <div class="palette-foot">
+      <span id="palette-count">—</span>
+      <span class="palette-keys"><kbd>↑</kbd> <kbd>↓</kbd> 选择 <kbd>↵</kbd> 执行 <kbd>esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<section class="local-drawer" id="local-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="local-data-title">
+  <div class="local-sheet">
+    <div class="local-head">
+      <div><span class="k">LOCAL ARCHIVE</span><h2 id="local-data-title">本地数据</h2></div>
+      <button class="ghost" id="local-data-close" aria-label="关闭本地数据">关闭</button>
+    </div>
+    <p class="local-status" id="local-data-status" role="status"></p>
+    <div class="local-tools">
+      <button class="ghost" id="local-save-preset">保存当前视角</button>
+      <button class="ghost" id="local-export">导出 JSON</button>
+      <button class="ghost" id="local-import">导入 JSON</button>
+      <button class="ghost local-danger" id="local-clear">清空数据</button>
+      <input id="local-import-file" type="file" accept="application/json,.json" hidden />
+    </div>
+    <div class="local-content" id="local-data-content"></div>
+  </div>
+</section>
+
+<section class="knowledge-atlas" id="knowledge-atlas" hidden aria-label="知识星图">
+  <div class="knowledge-head">
+    <div>
+      <span class="k">KNOWLEDGE ATLAS</span>
+      <h1>知识星图</h1>
+    </div>
+    <p>九大宇宙与地理领域，一张可追溯的关系网。点选星点查看出处并一键进入 3D 实验室。</p>
+    <button class="ghost" id="knowledge-close" aria-label="关闭知识星图">关闭</button>
+  </div>
+  <div class="knowledge-layout">
+    <div class="knowledge-map-wrap">
+      <div class="knowledge-map" id="knowledge-map" role="group" aria-label="知识图谱"></div>
+      <div class="knowledge-legend">
+        <span><i class="legend-ready"></i>已接入</span>
+        <span><i class="relation-key"></i>知识关系</span>
+        <span>虚线轮廓 = 规划中领域</span>
+      </div>
+    </div>
+    <aside class="knowledge-detail" id="knowledge-detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<main id="view"></main>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

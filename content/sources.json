@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-27",
+  "comment": "src.* 的唯一真源：内容层（content/units、content/narration）与天体表（src/data/bodies.ts）的 src 字段一律引用这里的 id，由 scripts/check-content.mjs 在构建期校验可解析。URL 与页面数值均为 2026-11-27 本机实取核对，不是记忆值。",
+  "sources": [
+    {
+      "id": "src.nasa-earth-facts",
+      "title": "Earth: Planetary Fact Sheet",
+      "publisher": "NASA NSSDC",
+      "canonicalUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "authority": "official-data-sheet",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面实测读数：Obliquity to orbit (deg) 23.44；Perihelion (10^6 km) 147.095；Aphelion (10^6 km) 152.100；Sidereal rotation period (hrs) 23.9345",
+      "backs": ["earth.obliquity", "earth.aphelion-2026", "earth.perihelion-2027", "earth.sidereal-day"]
+    },
+    {
+      "id": "src.nasa-planetary-fact-sheets",
+      "title": "Planetary Fact Sheets（全系）",
+      "publisher": "NASA NSSDC",
+      "canonicalUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+      "authority": "official-data-sheet",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "天体表 src/data/bodies.ts 的半径、质量、自转周期、倾角等物理参数出处",
+      "backs": ["bodies.radiusKm", "bodies.massKg", "bodies.rotationHours", "bodies.obliquityDeg"]
+    },
+    {
+      "id": "src.nasa-pluto-fact-sheet",
+      "title": "Pluto: Planetary Fact Sheet",
+      "publisher": "NASA NSSDC",
+      "canonicalUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "authority": "official-data-sheet",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面实测读数（Last Updated 11 January 2024）：Mass 0.01303×10²⁴ kg；Volumetric mean radius 1188 km；Sidereal rotation period −153.2928 h；Obliquity to orbit 119.51°；Mean Orbital Elements (J2000) a=39.48168677 AU、e=0.24880766、i=17.14175°；Sidereal orbit period 90,560 d（Pluto/Earth 比 247.94）；Charon 平均距 19,596 km、质量 1.586×10²¹ kg；发现 18 February 1930，Clyde Tombaugh",
+      "backs": ["pluto.radius", "pluto.mass", "pluto.elements", "pluto-charon.barycenter"]
+    },
+    {
+      "id": "src.nasa-neptune-fact-sheet",
+      "title": "Neptune: Planetary Fact Sheet",
+      "publisher": "NASA NSSDC",
+      "canonicalUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "authority": "official-data-sheet",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面实测读数（Last Updated 3 October 2024）：Mean Orbital Elements (J2000) a=30.06896348 AU、e=0.00858587、i=1.76917°；Sidereal orbit period 60,189.018 d（Neptune/Earth 比 164.79）；Mass 102.409×10²⁴ kg；Obliquity to orbit 28.32°；16 颗卫星",
+      "backs": ["neptune.elements", "neptune.period"]
+    },
+    {
+      "id": "src.nasa-neptune-facts",
+      "title": "Neptune: Facts（科普版页面）",
+      "publisher": "NASA Science",
+      "canonicalUrl": "https://science.nasa.gov/neptune/neptune-facts",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面原文（Orbit 小节）：Pluto's highly eccentric, oval-shaped orbit brings it inside Neptune's orbit for a 20-year period every 248 Earth years. This switch, in which Pluto is closer to the Sun than Neptune, happened most recently from 1979 to 1999. Pluto can never crash into Neptune, though, because for every three laps Neptune takes around the Sun, Pluto makes two. This repeating pattern prevents close approaches of the two bodies.",
+      "backs": ["pluto.inside-neptune-window", "pluto.neptune-resonance"]
+    },
+    {
+      "id": "src.jpl-standish",
+      "title": "Keplerian Elements for Approximate Positions of the Major Planets（Table 1）",
+      "publisher": "NASA JPL Solar System Dynamics",
+      "canonicalUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "authority": "official-model",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "适用区间 1800–2050 AD、J2000 黄道系；本项目在 src/science/orbits.ts 自行展开线性长期项并做开普勒求解，二至与近日/远日点数值由该实现实算得到",
+      "backs": ["earth.aphelion-2026", "earth.perihelion-2027", "earth.solstice-dates", "orbits.*"]
+    },
+    {
+      "id": "src.nasa-spaceplace-seasons",
+      "title": "What Causes the Seasons?",
+      "publisher": "NASA Space Place",
+      "canonicalUrl": "https://spaceplace.nasa.gov/seasons/en/",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面明确表述日地距离变化相对总距离「relative to the entire distance, it isn't much」，用于「距离不是季节成因」这一误区的纠正口径",
+      "backs": ["earth.distance-spread"]
+    },
+    {
+      "id": "src.iau-2006-planet-definition",
+      "title": "IAU 2006 General Assembly：Resolution 5A（行星定义）与 6A（矮行星）",
+      "publisher": "IAU",
+      "canonicalUrl": "https://www.iau.org/Iau/News/PR2006/iau-resolution-planet-definition-voting.aspx",
+      "authority": "standards-body",
+      "license": "按 IAU 网站引用要求",
+      "accessed": "2026-11-27",
+      "evidence": "页面署名「Published on 24 August 2006, Prague」，为表决当日公告并附决议全文。5A 原文：A \"planet\" is a celestial body that (a) is in orbit around the Sun, (b) has sufficient mass for its self-gravity to overcome rigid body forces so that it assumes a hydrostatic equilibrium (nearly round) shape, and (c) has cleared the neighbourhood around its orbit. 6A 原文：Pluto is a \"dwarf planet\" by the above definition and is recognized as the prototype of a new category of trans-Neptunian objects. 此前文档写作「Resolution B3」不准确，B3 是表决前的草案编号",
+      "backs": ["bodies.kind=planet|dwarf"]
+    },
+    {
+      "id": "src.piper-voices-zh-chaowen",
+      "title": "rhasspy/piper-voices · zh/zh_CN/chaowen/medium",
+      "publisher": "rhasspy (Piper)",
+      "canonicalUrl": "https://huggingface.co/rhasspy/piper-voices/tree/main/zh/zh_CN/chaowen/medium",
+      "authority": "model-repository",
+      "license": "数据集 CC0；基座 en_US-hifi_tts_92-medium 为 CC BY 4.0（NVIDIA Hi-Fi Multi-Speaker English TTS，录音人 Cori Samuel）",
+      "accessed": "2026-11-27",
+      "evidence": "构建期以本机 .tts-venv/bin/piper 合成，运行时不请求任何模型服务；模型与配置 md5（2026-11-26 登记、2026-11-27 重建复验一致）登记在 content/narration/*.json 的 voiceSource，并由校验脚本比对 .tts-models 下的实际文件",
+      "backs": ["narration.voice"]
+    },
+    {
+      "id": "src.nasa-moon-facts",
+      "title": "Moon Facts",
+      "publisher": "NASA Science",
+      "canonicalUrl": "https://science.nasa.gov/moon/facts/",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面实测：月球平均距地球 384,400 km；因同步旋转始终以同一半球朝向地球；恒星月约 27 地球日，朔望月约 29 地球日；新月时背向地球的一面被照亮，满月时朝向地球的一面被照亮",
+      "backs": ["moon.phases", "moon.orbit", "moon.tidal-locking"]
+    },
+    {
+      "id": "src.nasa-eclipses",
+      "title": "Eclipses",
+      "publisher": "NASA Science",
+      "canonicalUrl": "https://science.nasa.gov/eclipses/",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-27",
+      "evidence": "页面实测：月食发生在满月，日食发生在新月；食季约 35 天、每隔近六个月重复；月食分为全食、偏食与半影食；食的类型取决于日地月对齐方式与月球距离",
+      "backs": ["moon.eclipses", "solar.eclipses"]
+    },
+    {
+      "id": "src.nasa-em-spectrum",
+      "title": "Introduction to the Electromagnetic Spectrum",
+      "publisher": "NASA Science",
+      "canonicalUrl": "https://science.nasa.gov/ems/01_intro/",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-28",
+      "evidence": "官方波谱说明：从射电、微波、红外、可见光到紫外、X 射线与伽马射线，不同波段望远镜揭示不同天体物理过程与大气窗口",
+      "backs": ["observation.spectrum"]
+    },
+    {
+      "id": "src.nasa-earth-energy-budget",
+      "title": "Climate and Earth's Energy Budget",
+      "publisher": "NASA Earth Observatory",
+      "canonicalUrl": "https://earthobservatory.nasa.gov/features/EnergyBalance",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-28",
+      "evidence": "地球能量收支说明：大气层顶太阳辐照度约 1361 W/m²，约 29% 被云层、冰雪与地表反射，其余被大气与地表吸收后再以长波红外辐射回太空",
+      "backs": ["earth.energy-balance"]
+    },
+    {
+      "id": "src.nasa-solar-system-orbits",
+      "title": "Basics of Space Flight: Orbital Mechanics",
+      "publisher": "NASA JPL",
+      "canonicalUrl": "https://science.nasa.gov/learn/basics-of-space-flight/chapter3-2/",
+      "authority": "official-outreach",
+      "license": "美国联邦政府成果，公开使用",
+      "accessed": "2026-11-28",
+      "evidence": "JPL 轨道力学手册：圆轨道速度随高度升高而降低（低轨约 7.7 km/s、周期约 90 分钟；地球同步轨道高度约 35,786 km、周期等于恒星日 23h 56m 4s）",
+      "backs": ["satellite.orbits", "satellite.geo-altitude"]
+    }
+  ]
+}

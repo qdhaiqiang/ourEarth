@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "d3-celestial",
+    "version": "0.7.35",
+    "repository": "https://github.com/ofrohn/d3-celestial",
+    "tarballSha256": "490796718c201e15f38c324bda5458fc4de22519313093bf261b628185eaae81",
+    "upstreamCommit": "7e720a3de062059d4c5400a379146a601d9010e0",
+    "codeLicense": "BSD-3-Clause"
+  },
+  "notes": [
+    "星表为 XHIP（Anderson & Francis 2012，VizieR V/137D），J2000 赤道坐标。",
+    "星座连线来自 d3-celestial 的 IAU 星座数据；本项目只保留名称、缩写与连线，不含传统中文星官数据。",
+    "starnames.json 是亮星子集；常见中文名为本项目人工核对后的译名，originalName 保留上游英文专名。",
+    "mw.json 是按 IAU 银道坐标变换生成的银河平面示意带，不是观测图像，不作为恒星密度数据。",
+    "空 FeatureCollection/数组用于阻止 d3-celestial 自动请求未授权的深空、传统星座边界、行星数据；这些图层默认关闭。"
+  ],
+  "assets": [
+    {
+      "path": "src/vendor/LICENSE-d3-celestial.txt",
+      "upstream": "package/LICENSE",
+      "license": "BSD-3-Clause",
+      "attribution": "d3-celestial contributors",
+      "modifications": "none"
+    },
+    {
+      "path": "src/vendor/d3-v3.5.17.min.js",
+      "upstream": "package/lib/d3.min.js",
+      "license": "BSD-3-Clause",
+      "attribution": "Mike Bostock and D3 contributors",
+      "modifications": "renamed only"
+    },
+    {
+      "path": "src/vendor/d3.geo.projection-v0.7.35.min.js",
+      "upstream": "package/lib/d3.geo.projection.min.js",
+      "license": "BSD-3-Clause",
+      "attribution": "d3-celestial contributors",
+      "modifications": "renamed only"
+    },
+    {
+      "path": "src/vendor/celestial-v0.7.35.min.js",
+      "upstream": "package/celestial.min.js",
+      "license": "BSD-3-Clause",
+      "attribution": "d3-celestial contributors",
+      "modifications": "renamed only"
+    },
+    {
+      "path": "src/data/sky/stars.6.json",
+      "upstream": "package/data/stars.6.json",
+      "license": "BSD-3-Clause (upstream d3-celestial distribution)",
+      "attribution": "XHIP / Anderson & Francis 2012 / VizieR V/137D via d3-celestial",
+      "modifications": "none",
+      "sha256": "0297b8fa3adfbce1dc26566f61c4abcc1df4f29c6a28729ca06b56d1c6d25602"
+    },
+    {
+      "path": "src/data/sky/starnames.json",
+      "upstream": "package/data/starnames.json",
+      "license": "BSD-3-Clause",
+      "attribution": "Kostjuk 2002 IV/27A; Smith 1996 IV/22; GCVS; Gliese 1991 V/70; d3-celestial",
+      "modifications": "retained only HIP stars with magnitude <= 3.5; retained English designation fields; added reviewed common Chinese names and originalName",
+      "sha256": "324c3c90743b450538d12562dba5da653b4dfa9e29d8f004de1ef467379b719b"
+    },
+    {
+      "path": "src/data/sky/constellations.lines.json",
+      "upstream": "package/data/constellations.lines.json",
+      "license": "BSD-3-Clause",
+      "attribution": "IAU constellation data via d3-celestial",
+      "modifications": "none",
+      "sha256": "294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c"
+    },
+    {
+      "path": "src/data/sky/constellations.json",
+      "upstream": "package/data/constellations.json",
+      "license": "BSD-3-Clause",
+      "attribution": "IAU constellation data via d3-celestial",
+      "modifications": "retained name/desig/en/zh/rank/display and geometry; removed unneeded translated naming fields",
+      "sha256": "09f7960e2fcec94a0a04a3b10d2705fbbbc7e5efa4804a2529c98458fa31e011"
+    },
+    {
+      "path": "src/data/sky/mw.json",
+      "upstream": "ourEarth project derived dataset",
+      "license": "CC0-1.0",
+      "attribution": "ourEarth project",
+      "modifications": "IAU galactic-pole basis transformed to J2000 equatorial coordinates; five schematic latitude bands",
+      "sha256": "420ae059b002dfa0cf37fd7e5a04bc2678d0298d904ba5f9e58a23a61bd26c08"
+    },
+    {
+      "path": "src/data/sky/constellations.borders.json",
+      "upstream": "generated empty dataset",
+      "license": "CC0-1.0",
+      "attribution": "ourEarth project",
+      "modifications": "empty; boundaries disabled",
+      "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c"
+    },
+    {
+      "path": "src/data/sky/dsos.bright.json",
+      "upstream": "generated empty dataset",
+      "license": "CC0-1.0",
+      "attribution": "ourEarth project",
+      "modifications": "empty; deep-sky layer disabled",
+      "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c"
+    },
+    {
+      "path": "src/data/sky/dsonames.json",
+      "upstream": "generated empty dataset",
+      "license": "CC0-1.0",
+      "attribution": "ourEarth project",
+      "modifications": "empty; deep-sky layer disabled",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "src/data/sky/planets.json",
+      "upstream": "generated empty dataset",
+      "license": "CC0-1.0",
+      "attribution": "ourEarth project",
+      "modifications": "empty; planet layer disabled",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ]
+}

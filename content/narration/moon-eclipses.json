@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.moon-eclipses",
+  "unitId": "moon.eclipses",
+  "language": "zh-CN",
+  "title": "月相与日月食的几何秘密",
+  "engine": "piper 1.8.0",
+  "voice": "zh_CN-chaowen-medium",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "facts": [
+    {
+      "key": "moon.distance",
+      "displayValue": "384,400 km",
+      "src": "src.nasa-moon-facts",
+      "method": "cited",
+      "note": "NASA Moon Facts：月球平均距地球 384,400 km"
+    },
+    {
+      "key": "moon.synodic-month",
+      "displayValue": "29.53 天",
+      "src": "src.nasa-moon-facts",
+      "method": "cited",
+      "note": "朔望月约 29.53 天，恒星月约 27.32 天"
+    },
+    {
+      "key": "moon.inclination",
+      "displayValue": "5.15°",
+      "src": "src.nasa-eclipses",
+      "method": "cited",
+      "note": "白道相对黄道倾斜约 5.15°，因此多数新月和满月从影锥上方或下方掠过"
+    }
+  ],
+  "estimatedDurationS": 76,
+  "lines": [
+    {
+      "i": 1,
+      "text": "月亮每个月都有圆缺变化，但为什么不是每个月都有月食？",
+      "highlights": [
+        { "kind": "view", "target": "inner" },
+        { "kind": "focus", "target": "moon" },
+        { "kind": "follow", "on": true },
+        { "kind": "play", "on": false }
+      ]
+    },
+    {
+      "i": 2,
+      "text": "先澄清最常见的误解：平时看到的弯月，并不是地球的影子挡住了月亮。",
+      "emphasis": "misconception",
+      "highlights": []
+    },
+    {
+      "i": 3,
+      "text": "太阳永远照亮月球朝向太阳的那一半，只是我们从地球看过去的角度每天都在变。",
+      "highlights": [
+        { "kind": "speed", "daysPerSec": 2 },
+        { "kind": "play", "on": true }
+      ]
+    },
+    {
+      "i": 4,
+      "text": "从新月到满月再回到新月，这一整轮月相周期大约是 29.5 天。",
+      "highlights": []
+    },
+    {
+      "i": 5,
+      "text": "既然每次满月地球都在太阳和月亮之间，为什么地球影子大多会错过月亮？",
+      "highlights": [
+        { "kind": "focus", "target": "earth" }
+      ]
+    },
+    {
+      "i": 6,
+      "text": "秘密在于倾角：月球绕地球的轨道相对地球公转面倾斜了大约 5.15 度。",
+      "highlights": []
+    },
+    {
+      "i": 7,
+      "text": "月球离地球平均有 384,400 公里，这五度多的倾角足以让它常从影锥上下掠过。",
+      "highlights": []
+    },
+    {
+      "i": 8,
+      "text": "只有当新月或满月恰好走到两条轨道的交点附近，日地月排成一线，食才会发生。",
+      "highlights": []
+    },
+    {
+      "i": 9,
+      "text": "打开顶栏的月相与食实验室，切换太空和地球视角，亲眼看看影锥与交点线吧。",
+      "highlights": [
+        { "kind": "play", "on": false },
+        { "kind": "speed", "daysPerSec": 1 },
+        { "kind": "hint", "target": "timeline" }
+      ]
+    }
+  ]
+}

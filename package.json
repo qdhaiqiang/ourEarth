@@ -1,0 +1,25 @@
+{
+  "name": "our-earth-space-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "我们的地球 · 宇宙图集 — 全屏沉浸式天文仪器（纯静态前端）",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && npm run check:content && npm run check:science && npm run check:sky && vite build && node scripts/prerender-routes.mjs",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "check:content": "node scripts/check-content.mjs",
+    "check:science": "node scripts/check-science.mjs",
+    "check:sky": "node scripts/check-sky-data.mjs",
+    "narration": "node scripts/build-narration.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "我们的地球 · 宇宙图集",
+  "short_name": "宇宙图集",
+  "description": "全屏三维宇宙、星体与地球地理交互探索仪器：实时太阳系、地球地理与极光、月相与食、卫星轨道与宇宙尺度阶梯。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

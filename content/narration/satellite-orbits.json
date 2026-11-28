@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.satellite-orbits",
+  "unitId": "satellite.orbits",
+  "language": "zh-CN",
+  "title": "卫星为什么不会掉下来",
+  "engine": "piper 1.8.0",
+  "voice": "zh_CN-chaowen-medium",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "facts": [
+    {
+      "key": "satellite.leo-velocity",
+      "displayValue": "7.67 km/s",
+      "src": "src.nasa-solar-system-orbits",
+      "method": "computed",
+      "note": "本引擎按 WGS84 引力常数实算 400 km 圆轨道速度 7.67 km/s，周期 92.4 分钟"
+    },
+    {
+      "key": "satellite.geo-altitude",
+      "displayValue": "35,786 km",
+      "src": "src.nasa-solar-system-orbits",
+      "method": "computed",
+      "note": "地球同步轨道高度约 35,786 km，速度 3.07 km/s，周期匹配恒星日 23h 56m 4s"
+    },
+    {
+      "key": "earth.radius",
+      "displayValue": "6,371 km",
+      "src": "src.nasa-earth-facts",
+      "method": "cited",
+      "note": "NASA Earth Fact Sheet 平均半径 6,371 km"
+    }
+  ],
+  "estimatedDurationS": 75,
+  "lines": [
+    {
+      "i": 1,
+      "text": "头顶上成千上万颗人造卫星，是不是因为飞出了地球引力才不会掉下来？",
+      "highlights": [
+        { "kind": "view", "target": "inner" },
+        { "kind": "focus", "target": "earth" },
+        { "kind": "follow", "on": true },
+        { "kind": "play", "on": false }
+      ]
+    },
+    {
+      "i": 2,
+      "text": "完全相反：在 400 公里高的空间站，地球引力依然有地面的近九成。",
+      "emphasis": "misconception",
+      "highlights": []
+    },
+    {
+      "i": 3,
+      "text": "卫星其实一直在朝地球自由下落，但它同时以每秒 7.67 公里的高速横向飞驰。",
+      "highlights": []
+    },
+    {
+      "i": 4,
+      "text": "它每下落一米，地球弧面也恰好向下弯了一米，于是它不断错过地面，形成轨道。",
+      "highlights": [
+        { "kind": "layer", "name": "axis", "on": true }
+      ]
+    },
+    {
+      "i": 5,
+      "text": "飞得越高的卫星并不是跑得越快，反而越慢——因为引力变弱，所需向心速度更小。",
+      "highlights": []
+    },
+    {
+      "i": 6,
+      "text": "在 35,786 公里同步轨，速度降到每秒 3.07 公里，周期一恒星日。",
+      "highlights": []
+    },
+    {
+      "i": 7,
+      "text": "所以低轨适合空间站和星链低时延通信，中轨适合北斗导航，同步轨适合气象凝视。",
+      "highlights": []
+    },
+    {
+      "i": 8,
+      "text": "切到顶栏的卫星轨道实验室，亲自拉动高度和倾角，观察速度与覆盖锥怎么变化吧。",
+      "highlights": [
+        { "kind": "play", "on": false },
+        { "kind": "speed", "daysPerSec": 1 }
+      ]
+    }
+  ]
+}

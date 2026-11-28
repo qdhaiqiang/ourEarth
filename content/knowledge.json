@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-27",
+  "comment": "内容清单与知识图谱的唯一真源。ready 表示界面已有真实入口；planned 只用于标明文档范围，不伪装成已实现功能。关系边必须可追溯，构建期由 scripts/check-content.mjs 校验。",
+  "domains": [
+    {
+      "id": "K01",
+      "title": "地球与天空",
+      "question": "昼夜、四季、星象从何而来？",
+      "summary": "地轴、光照与周日、周年运动。",
+      "accent": "#5ad1c0"
+    },
+    {
+      "id": "K02",
+      "title": "地月系统",
+      "question": "月相、潮汐、食为什么发生？",
+      "summary": "日月地几何、月相与食的条件。",
+      "accent": "#c7d4e6"
+    },
+    {
+      "id": "K03",
+      "title": "太阳系",
+      "question": "天体、轨道、引力和尺度是什么关系？",
+      "summary": "行星、矮行星、轨道与真实尺度。",
+      "accent": "#f2b33d"
+    },
+    {
+      "id": "K04",
+      "title": "人造空间",
+      "question": "卫星如何服务地球，风险是什么？",
+      "summary": "轨道高度、通信链路与空间碎片。",
+      "accent": "#7aa7ff"
+    },
+    {
+      "id": "K05",
+      "title": "太阳、恒星与银河",
+      "question": "太阳在恒星中怎样，银河如何运动？",
+      "summary": "恒星比较、赫罗图与银河层级。",
+      "accent": "#ffd48a"
+    },
+    {
+      "id": "K06",
+      "title": "宇宙与深空",
+      "question": "星系、系外行星和宇宙结构如何研究？",
+      "summary": "宇宙层级与深空探测方法。",
+      "accent": "#b49cff"
+    },
+    {
+      "id": "K07",
+      "title": "观测与探索",
+      "question": "人类怎样获得太空知识？",
+      "summary": "电磁波谱、望远镜与任务时间线。",
+      "accent": "#63c7ff"
+    },
+    {
+      "id": "K08",
+      "title": "地球科学与空间影响",
+      "question": "天体如何影响气候、海洋和空间环境？",
+      "summary": "太阳辐射、潮汐与空间天气。",
+      "accent": "#7ed6a7"
+    },
+    {
+      "id": "K09",
+      "title": "科学方法与未知",
+      "question": "哪些是事实、模型、假说和未知？",
+      "summary": "证据等级、误差与模型边界。",
+      "accent": "#e07a5f"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "earth.rotation",
+      "title": "地球自转与昼夜",
+      "summary": "地球绕自转轴转动，让同一地点周期性进入或离开日照半球。",
+      "domainId": "K01",
+      "kind": "phenomenon",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.nasa-earth-facts"],
+      "tags": ["地球", "自转", "昼夜", "晨昏线"],
+      "aliases": ["为什么有昼夜", "地球自转", "晨昏线"]
+    },
+    {
+      "id": "earth.day-night",
+      "title": "昼夜与晨昏线",
+      "summary": "晨昏线划分地球的昼半球与夜半球，观察者位置决定当地昼夜状态。",
+      "domainId": "K01",
+      "kind": "phenomenon",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.nasa-earth-facts"],
+      "tags": ["昼夜", "晨昏线", "太阳高度", "观察者"],
+      "aliases": ["昼夜交替", "晨昏线", "极昼", "极夜"]
+    },
+    {
+      "id": "earth.revolution",
+      "title": "地球公转",
+      "summary": "地球绕太阳运行，改变太阳直射点在南北回归线之间移动。",
+      "domainId": "K01",
+      "kind": "phenomenon",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.jpl-standish", "src.nasa-earth-facts"],
+      "tags": ["地球", "公转", "太阳直射点", "回归线"],
+      "aliases": ["地球公转", "太阳直射点", "回归线"]
+    },
+    {
+      "id": "earth.obliquity",
+      "title": "地轴倾斜",
+      "summary": "地轴相对轨道面法线倾斜约 23.44°，是四季形成的核心条件。",
+      "domainId": "K01",
+      "kind": "concept",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.nasa-earth-facts"],
+      "tags": ["地轴", "倾角", "四季", "太阳高度"],
+      "aliases": ["地轴倾角", "黄赤交角", "23.44"]
+    },
+    {
+      "id": "earth.seasons",
+      "title": "四季的形成",
+      "summary": "地轴倾斜与公转改变太阳高度和昼长，形成四季。",
+      "domainId": "K01",
+      "kind": "phenomenon",
+      "status": "ready",
+      "unitId": "earth.seasons",
+      "narrationIds": ["narr.earth-seasons"],
+      "bodyId": "earth",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.nasa-earth-facts", "src.nasa-spaceplace-seasons", "src.jpl-standish"],
+      "tags": ["四季", "地轴", "太阳高度", "昼长"],
+      "aliases": ["为什么有四季", "夏天为什么热", "四季成因"]
+    },
+    {
+      "id": "moon.orbit",
+      "title": "月球轨道与同步旋转",
+      "summary": "月球约 27 个地球日绕地球一周，并以相同速率自转。",
+      "domainId": "K02",
+      "kind": "phenomenon",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/moon/",
+      "sourceIds": ["src.nasa-moon-facts"],
+      "tags": ["月球", "轨道", "同步旋转", "潮汐锁定"],
+      "aliases": ["月球公转", "潮汐锁定", "月球自转"]
+    },
+    {
+      "id": "moon.phases",
+      "title": "月相与亮面比例",
+      "summary": "月相由日、地、月相对几何连续决定，一个朔望月约 29 天。",
+      "domainId": "K02",
+      "kind": "phenomenon",
+      "status": "ready",
+      "sceneId": "earth-moon-v1",
+      "labRoute": "/lab/moon/",
+      "sourceIds": ["src.nasa-moon-facts"],
+      "tags": ["月相", "朔望月", "亮面比例", "日月地几何"],
+      "aliases": ["月相", "满月", "新月", "上弦月"]
+    },
+    {
+      "id": "moon.eclipses",
+      "title": "月食与日食几何",
+      "summary": "食需要新月或满月附近的精确对齐，轨道倾角使食并非每月发生。",
+      "domainId": "K02",
+      "kind": "phenomenon",
+      "status": "ready",
+      "unitId": "moon.eclipses",
+      "narrationIds": ["narr.moon-eclipses"],
+      "bodyId": "moon",
+      "sceneId": "lunar-eclipse-v1",
+      "labRoute": "/lab/moon/",
+      "sourceIds": ["src.nasa-moon-facts", "src.nasa-eclipses"],
+      "tags": ["月食", "日食", "交点", "本影", "半影"],
+      "aliases": ["月食", "日食", "食季", "为什么不是每月都有食"]
+    },
+    {
+      "id": "solar.system",
+      "title": "太阳系总览",
+      "summary": "太阳、行星、矮行星与小天体在引力约束下沿轨道运动。",
+      "domainId": "K03",
+      "kind": "object",
+      "status": "ready",
+      "bodyId": "sun",
+      "sceneId": "solar-system-v1",
+      "sourceIds": ["src.nasa-planetary-fact-sheets", "src.jpl-standish"],
+      "tags": ["太阳系", "行星", "轨道", "引力"],
+      "aliases": ["太阳系", "行星轨道", "太阳系总览"]
+    },
+    {
+      "id": "solar.system.planet-definition",
+      "title": "行星与矮行星的定义",
+      "summary": "IAU 定义要求绕太阳运行、达到流体静力平衡并清空轨道邻域。",
+      "domainId": "K03",
+      "kind": "concept",
+      "status": "ready",
+      "sourceIds": ["src.iau-2006-planet-definition"],
+      "tags": ["行星", "矮行星", "IAU", "定义"],
+      "aliases": ["什么是行星", "IAU 行星定义", "矮行星"]
+    },
+    {
+      "id": "pluto.dwarf",
+      "title": "冥王星为什么被降级",
+      "summary": "冥王星没有清空轨道邻域，因此被归为矮行星。",
+      "domainId": "K03",
+      "kind": "question",
+      "status": "ready",
+      "unitId": "pluto.dwarf",
+      "narrationIds": ["narr.pluto-dwarf"],
+      "bodyId": "pluto",
+      "sceneId": "solar-system-v1",
+      "sourceIds": ["src.iau-2006-planet-definition", "src.nasa-pluto-fact-sheet", "src.jpl-standish"],
+      "tags": ["冥王星", "矮行星", "IAU", "轨道"],
+      "aliases": ["冥王星", "九大行星", "为什么冥王星不是行星"]
+    },
+    {
+      "id": "satellite.orbits",
+      "title": "人造卫星轨道与星座",
+      "summary": "不同轨道高度与倾角决定轨道速度、周期、地面覆盖锥与星间链路能力。",
+      "domainId": "K04",
+      "kind": "concept",
+      "status": "ready",
+      "unitId": "satellite.orbits",
+      "narrationIds": ["narr.satellite-orbits"],
+      "bodyId": "earth",
+      "sceneId": "earth-orbits-v1",
+      "labRoute": "/lab/orbits/",
+      "sourceIds": ["src.nasa-earth-facts", "src.nasa-solar-system-orbits"],
+      "tags": ["卫星", "轨道", "空间站", "星链", "北斗", "同步轨道"],
+      "aliases": ["人造卫星", "卫星轨道", "空间站", "天宫", "星链"]
+    },
+    {
+      "id": "sky.constellations",
+      "title": "真实星空与国际星座",
+      "summary": "基于 XHIP 5,044 颗真实恒星与 89 组国际星座连线，按观测地与时间呈现夜空。",
+      "domainId": "K01",
+      "kind": "object",
+      "status": "ready",
+      "sceneId": "sky-2d-v1",
+      "labRoute": "/sky/",
+      "sourceIds": ["src.jpl-standish"],
+      "tags": ["星空", "星座", "恒星", "星图"],
+      "aliases": ["真实星空", "星图", "星座连线", "亮星"]
+    },
+    {
+      "id": "stellar.classification",
+      "title": "太阳邻域与银河系结构",
+      "summary": "太阳位于猎户臂内侧距银心约 2.6 万光年处，百光年邻域分布着比邻星与天狼星等近距恒星。",
+      "domainId": "K05",
+      "kind": "object",
+      "status": "ready",
+      "sceneId": "cosmic-scale-v1",
+      "labRoute": "/lab/cosmic/",
+      "sourceIds": ["src.nasa-planetary-fact-sheets"],
+      "tags": ["恒星", "银河系", "旋臂", "邻域"],
+      "aliases": ["银河系", "太阳邻域", "比邻星", "银心"]
+    },
+    {
+      "id": "cosmic.web",
+      "title": "宇宙层级、光行时与哈勃流",
+      "summary": "从地月系跨越至 930 亿光年可观测宇宙，区分引力束缚星系群与大尺度宇宙学膨胀。",
+      "domainId": "K06",
+      "kind": "concept",
+      "status": "ready",
+      "unitId": "cosmic.scales",
+      "narrationIds": ["narr.cosmic-scales"],
+      "sceneId": "cosmic-scale-v1",
+      "labRoute": "/lab/cosmic/",
+      "sourceIds": ["src.nasa-planetary-fact-sheets"],
+      "tags": ["宇宙", "星系群", "尺度", "光行时", "哈勃"],
+      "aliases": ["宇宙尺度", "星系团", "可观测宇宙", "宇宙网", "哈勃膨胀"]
+    },
+    {
+      "id": "observation.spectrum",
+      "title": "电磁波谱与星空观测",
+      "summary": "从射电、红外到可见光与 X 射线，不同波段与空间望远镜揭示不同的天体过程。",
+      "domainId": "K07",
+      "kind": "method",
+      "status": "ready",
+      "sceneId": "sky-2d-v1",
+      "labRoute": "/sky/",
+      "sourceIds": ["src.nasa-em-spectrum"],
+      "tags": ["观测", "望远镜", "电磁波谱", "探测器", "多波段"],
+      "aliases": ["射电望远镜", "红外", "X 射线", "空间望远镜", "多波段观测"]
+    },
+    {
+      "id": "earth.energy-balance",
+      "title": "太阳辐射、气候带与地球能量收支",
+      "summary": "太阳辐照度约 1361 W/m²，经纬度光照角、反照率与大气温室效应共同塑造地球气候五带。",
+      "domainId": "K08",
+      "kind": "concept",
+      "status": "ready",
+      "sceneId": "earth-geo-v1",
+      "labRoute": "/lab/earth/",
+      "sourceIds": ["src.nasa-earth-energy-budget", "src.nasa-earth-facts"],
+      "tags": ["太阳辐射", "气候五带", "能量收支", "反照率", "地理"],
+      "aliases": ["温室效应", "太阳活动", "能量平衡", "气候带"]
+    },
+    {
+      "id": "science.evidence",
+      "title": "模型等级（M0/M1/M2）与尺度边界",
+      "summary": "区分概念示意、简化物理星历与参考星历，明确每个数字的口径、误差与已知边界。",
+      "domainId": "K09",
+      "kind": "method",
+      "status": "ready",
+      "sceneId": "cosmic-scale-v1",
+      "labRoute": "/lab/cosmic/",
+      "sourceIds": ["src.jpl-standish", "src.iau-2006-planet-definition"],
+      "tags": ["科学方法", "模型等级", "尺度边界", "误差", "可追溯"],
+      "aliases": ["科学证据", "模型边界", "误差棒", "示意比例"]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.earth-rotation-day-night",
+      "from": "earth.rotation",
+      "to": "earth.day-night",
+      "relationType": "prerequisite-of",
+      "statement": "理解地球自转，才能解释同一地点为什么会交替进入昼半球与夜半球。",
+      "sourceIds": ["src.nasa-earth-facts"]
+    },
+    {
+      "id": "rel.earth-revolution-seasons",
+      "from": "earth.revolution",
+      "to": "earth.seasons",
+      "relationType": "prerequisite-of",
+      "statement": "公转改变太阳直射点的周年位置，是形成四季的前提。",
+      "sourceIds": ["src.jpl-standish"]
+    },
+    {
+      "id": "rel.earth-obliquity-seasons",
+      "from": "earth.obliquity",
+      "to": "earth.seasons",
+      "relationType": "affects",
+      "statement": "约 23.44° 的地轴倾斜决定太阳高度与昼长的季节变化幅度。",
+      "sourceIds": ["src.nasa-earth-facts"]
+    },
+    {
+      "id": "rel.earth-seasons-energy",
+      "from": "earth.seasons",
+      "to": "earth.energy-balance",
+      "relationType": "affects",
+      "statement": "季节与纬度变化直接改变地表接收的太阳辐射通量与气候带分布。",
+      "sourceIds": ["src.nasa-earth-energy-budget"]
+    },
+    {
+      "id": "rel.moon-orbit-phases",
+      "from": "moon.orbit",
+      "to": "moon.phases",
+      "relationType": "caused-by",
+      "statement": "月相由月球绕地球运动造成的日、地、月相对几何变化直接产生。",
+      "sourceIds": ["src.nasa-moon-facts"]
+    },
+    {
+      "id": "rel.moon-phases-eclipses",
+      "from": "moon.phases",
+      "to": "moon.eclipses",
+      "relationType": "contrasts-with",
+      "statement": "月相每月都经历，但食只在朔望附近且日地月接近共面时发生。",
+      "sourceIds": ["src.nasa-eclipses"]
+    },
+    {
+      "id": "rel.pluto-solar-system",
+      "from": "pluto.dwarf",
+      "to": "solar.system",
+      "relationType": "part-of",
+      "statement": "冥王星是太阳系中的外海王星矮行星，属于太阳系天体成员。",
+      "sourceIds": ["src.nasa-pluto-fact-sheet"]
+    },
+    {
+      "id": "rel.pluto-planet-definition",
+      "from": "pluto.dwarf",
+      "to": "solar.system.planet-definition",
+      "relationType": "contrasts-with",
+      "statement": "冥王星没有清空轨道邻域，因此不符合 IAU 行星定义中的第三项条件。",
+      "sourceIds": ["src.iau-2006-planet-definition"]
+    },
+    {
+      "id": "rel.satellite-earth-gravity",
+      "from": "satellite.orbits",
+      "to": "solar.system",
+      "relationType": "used-in",
+      "statement": "人造卫星与行星遵循同一万有引力与开普勒轨道规律。",
+      "sourceIds": ["src.nasa-solar-system-orbits"]
+    },
+    {
+      "id": "rel.spectrum-sky",
+      "from": "observation.spectrum",
+      "to": "sky.constellations",
+      "relationType": "used-in",
+      "statement": "可见光与其他电磁波段共同拓展了人类对恒星与星座天区的观测。",
+      "sourceIds": ["src.nasa-em-spectrum"]
+    },
+    {
+      "id": "rel.milkyway-cosmic",
+      "from": "stellar.classification",
+      "to": "cosmic.web",
+      "relationType": "part-of",
+      "statement": "银河系是本星系群与更大宇宙网结构中的一个星系成员。",
+      "sourceIds": ["src.nasa-planetary-fact-sheets"]
+    },
+    {
+      "id": "rel.cosmic-model-boundary",
+      "from": "cosmic.web",
+      "to": "science.evidence",
+      "relationType": "used-in",
+      "statement": "宇宙尺度阶梯明确标注快照、示意与引力束缚边界，避免把跨尺度浏览误作实时仿真。",
+      "sourceIds": ["src.jpl-standish"]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-27",
+  "note": "固定输入回归样例，用于锁定当前 M1 实现；不是 JPL Horizons 对照结果，也不表示 M2 精度。外部精密时刻与简化模型的允许偏差由各模型 limitations 说明。",
+  "cases": [
+    {
+      "id": "time.j2000-roundtrip",
+      "modelId": "time.utc-jd",
+      "input": { "iso": "2000-01-01T12:00:00.000Z" },
+      "path": "jd",
+      "expected": 2451545,
+      "tolerance": 0
+    },
+    {
+      "id": "orbit.kepler-eccentric",
+      "modelId": "orbit.kepler",
+      "input": { "meanAnomalyRad": 1, "eccentricity": 0.5 },
+      "path": "eccentricAnomalyRad",
+      "expected": 1.4987011335178484,
+      "tolerance": 1e-12
+    },
+    {
+      "id": "ephemeris.earth-j2000",
+      "modelId": "ephemeris.standish",
+      "input": { "jd": 2451545, "body": "Earth" },
+      "path": "positionAu",
+      "expected": [-0.17717124910462528, 0.9672144849669473, -2.5844929400887544e-7],
+      "tolerance": 1e-12
+    },
+    {
+      "id": "solar.longitude-j2000",
+      "modelId": "solar.longitude",
+      "input": { "jd": 2451545 },
+      "path": "longitudeDeg",
+      "expected": 280.3801802246388,
+      "tolerance": 1e-10
+    },
+    {
+      "id": "solar.longitude-2026-equinox",
+      "modelId": "solar.longitude",
+      "input": { "jd": 2461119.5 },
+      "path": "longitudeDeg",
+      "expected": 359.03009452639276,
+      "tolerance": 1e-10
+    },
+    {
+      "id": "daylight.equator-equinox",
+      "modelId": "daylight.at-location",
+      "input": { "latDeg": 0, "lonDeg": 0, "subsolarLonDeg": 0, "declinationDeg": 0 },
+      "path": "geometry.dayLengthHours",
+      "expected": 12,
+      "tolerance": 1e-12
+    },
+    {
+      "id": "daylight.shanghai-noon-equinox",
+      "modelId": "daylight.at-location",
+      "input": { "latDeg": 31.2, "lonDeg": 121.5, "subsolarLonDeg": 121.5, "declinationDeg": 0 },
+      "path": "geometry.altitudeDeg",
+      "expected": 58.800000000000004,
+      "tolerance": 1e-12
+    },
+    {
+      "id": "daylight.arctic-summer",
+      "modelId": "daylight.at-location",
+      "input": { "latDeg": 90, "lonDeg": 0, "subsolarLonDeg": 0, "declinationDeg": 23.44 },
+      "path": "geometry.dayLengthHours",
+      "expected": 24,
+      "tolerance": 0
+    },
+    {
+      "id": "moon.position-j2000",
+      "modelId": "moon.position",
+      "input": { "jd": 2451545 },
+      "path": "position",
+      "expected": { "longitudeDeg": 223.3260119157825, "latitudeDeg": 5.135807322759184, "distanceKm": 402306.9968571592 },
+      "tolerance": 1e-9
+    },
+    {
+      "id": "moon.phase-j2000",
+      "modelId": "moon.phase",
+      "input": { "jd": 2451545 },
+      "path": "phase.illuminationFraction",
+      "expected": 0.2280770501443748,
+      "tolerance": 1e-12
+    },
+    {
+      "id": "events.solar-term-2026-summer",
+      "modelId": "events.solar-term",
+      "input": { "year": 2026, "targetLongitudeDeg": 90 },
+      "path": "jd",
+      "expected": 2461213.233440228,
+      "tolerance": 1e-8
+    },
+    {
+      "id": "events.moon-phase-2026-new",
+      "modelId": "events.moon-phase",
+      "input": { "startJd": 2461041.5, "targetElongationDeg": 0 },
+      "path": "jd",
+      "expected": 2461059.296479361,
+      "tolerance": 1e-8
+    },
+    {
+      "id": "satellite.leo-400km-velocity",
+      "modelId": "satellite.kepler",
+      "input": { "altitudeKm": 400, "inclinationDeg": 41.5 },
+      "path": "orbit.velocityKmS",
+      "expected": 7.672598648385013,
+      "tolerance": 1e-10
+    },
+    {
+      "id": "satellite.geo-sync-flag",
+      "modelId": "satellite.kepler",
+      "input": { "altitudeKm": 35786, "inclinationDeg": 0 },
+      "path": "orbit.isGeosynchronous",
+      "expected": true,
+      "tolerance": 0
+    },
+    {
+      "id": "cosmic.hubble-bound-local-group",
+      "modelId": "cosmic.hubble",
+      "input": { "distanceMly": 2.54, "gravitationallyBound": true },
+      "path": "hubble.velocityKmS",
+      "expected": 0,
+      "tolerance": 0
+    },
+    {
+      "id": "cosmic.hubble-100mly",
+      "modelId": "cosmic.hubble",
+      "input": { "distanceMly": 100, "gravitationallyBound": false },
+      "path": "hubble.velocityKmS",
+      "expected": 2066.493405298827,
+      "tolerance": 1e-4
+    },
+    {
+      "id": "geo.equator-quarter",
+      "modelId": "geo.great-circle",
+      "input": { "lat1Deg": 0, "lon1Deg": 0, "lat2Deg": 0, "lon2Deg": 90 },
+      "path": "route.distanceKm",
+      "expected": 10007.55720344323,
+      "tolerance": 1e-4
+    },
+    {
+      "id": "geo.shanghai-newyork",
+      "modelId": "geo.great-circle",
+      "input": { "lat1Deg": 31.23, "lon1Deg": 121.47, "lat2Deg": 40.71, "lon2Deg": -74.01 },
+      "path": "route.distanceKm",
+      "expected": 11858.787092689781,
+      "tolerance": 1e-4
+    },
+    {
+      "id": "transfer.earth-mars-days",
+      "modelId": "transfer.hohmann",
+      "input": { "r1Au": 1.0, "r2Au": 1.523679 },
+      "path": "transfer.transferDays",
+      "expected": 258.87,
+      "tolerance": 0.1
+    },
+    {
+      "id": "transfer.earth-mars-phase",
+      "modelId": "transfer.hohmann",
+      "input": { "r1Au": 1.0, "r2Au": 1.523679 },
+      "path": "transfer.idealPhaseAngleDeg",
+      "expected": 44.34,
+      "tolerance": 0.1
+    }
+  ]
+}
