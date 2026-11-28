@@ -804,36 +804,46 @@ function exportSnapshot() {
   }
 }
 
+const perfHud = document.getElementById('perf-hud')!;
+let perfEnabled = new URLSearchParams(location.search).has('debug');
+perfHud.hidden = !perfEnabled;
+
 const settingsPanel = createSettingsPanel({
   onTheme(next) {
     theme = next;
     localStore.updateSettings({ theme: next });
-    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
     sfx.play('toggle');
   },
   onFontScale(next) {
     fontScale = next;
     localStore.updateSettings({ fontScale: next });
-    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
     sfx.play('toggle');
   },
   onQuality(next) {
     applyQuality(next);
-    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
     sfx.play('toggle');
   },
   onAmbience(next) {
     ambience.setEnabled(next);
     localStore.updateSettings({ ambience: next });
-    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
     if (next) sfx.play('click');
   },
   onSound(next) {
     sfx.setEnabled(next);
     localStore.updateSettings({ sound: next });
     hud.setSound(next);
-    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
     if (next) sfx.play('click');
+  },
+  onPerf(next) {
+    perfEnabled = next;
+    perfHud.hidden = !next;
+    settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
+    sfx.play('toggle');
   },
   onSnapshot() {
     exportSnapshot();
@@ -842,7 +852,7 @@ const settingsPanel = createSettingsPanel({
     tour.start();
   },
 });
-settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled });
+settingsPanel.sync({ theme, fontScale, quality, ambience: ambience.enabled, sound: sfx.enabled, perf: perfEnabled });
 
 // ---- 地火霍曼转移发射窗口控制器 ----
 const transferPanel = document.getElementById('transfer-panel')!;
@@ -1338,9 +1348,12 @@ function bindPointer(el: HTMLElement) {
 
 let last = performance.now();
 let clipTick = 0;
+let perfFrames = 0;
+let perfAccum = 0;
 
 function loop(now: number) {
-  const dt = Math.min(64, now - last) / 1000;
+  const rawDt = now - last;
+  const dt = Math.min(64, rawDt) / 1000;
   last = now;
   const a = atlas;
   if (!a || activeRoute.name === 'sky') {
@@ -1382,6 +1395,19 @@ function loop(now: number) {
     }
   }
   a.render();
+  if (perfEnabled) {
+    perfFrames++;
+    perfAccum += rawDt;
+    if (perfAccum >= 400) {
+      const avgMs = perfAccum / perfFrames;
+      const fps = Math.round(1000 / Math.max(1, avgMs));
+      const st = a.stats();
+      const tris = st.triangles >= 1000 ? `${(st.triangles / 1000).toFixed(1)}k` : String(st.triangles);
+      perfHud.textContent = `FPS ${fps} · ${avgMs.toFixed(1)} ms · ${st.drawCalls} draws · ${tris} tris`;
+      perfFrames = 0;
+      perfAccum = 0;
+    }
+  }
   clipTick += dt;
   if (clipTick > 0.5) {
     clipTick = 0;

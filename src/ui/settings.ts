@@ -6,6 +6,7 @@ export interface SettingsHandlers {
   onQuality(quality: 'low' | 'high'): void;
   onAmbience(on: boolean): void;
   onSound(on: boolean): void;
+  onPerf(on: boolean): void;
   onSnapshot(): void;
   onTour(): void;
 }
@@ -16,6 +17,7 @@ export interface SettingsState {
   quality: 'low' | 'high';
   ambience: boolean;
   sound: boolean;
+  perf?: boolean;
 }
 
 export interface SettingsPanel {
@@ -38,6 +40,7 @@ export function createSettingsPanel(handlers: SettingsHandlers): SettingsPanel {
   const qualityBtn = document.getElementById('quality-btn') as HTMLButtonElement;
   const ambienceBtn = document.getElementById('ambience-btn') as HTMLButtonElement;
   const soundBtn = document.getElementById('sound-btn') as HTMLButtonElement;
+  const perfBtn = document.getElementById('perf-btn') as HTMLButtonElement | null;
   const snapBtn = document.getElementById('snapshot-btn') as HTMLButtonElement;
   const tourBtn = document.getElementById('tour-start-btn') as HTMLButtonElement | null;
   const snapStatus = document.getElementById('snapshot-status')!;
@@ -96,6 +99,9 @@ export function createSettingsPanel(handlers: SettingsHandlers): SettingsPanel {
   soundBtn.addEventListener('click', () => {
     handlers.onSound(!current.sound);
   });
+  perfBtn?.addEventListener('click', () => {
+    handlers.onPerf(!current.perf);
+  });
   snapBtn.addEventListener('click', () => {
     handlers.onSnapshot();
   });
@@ -123,6 +129,10 @@ export function createSettingsPanel(handlers: SettingsHandlers): SettingsPanel {
     ambienceBtn.textContent = state.ambience ? '氛围音：开' : '氛围音：关';
     soundBtn.setAttribute('aria-pressed', String(state.sound));
     soundBtn.textContent = state.sound ? '音效：开' : '音效：关';
+    if (perfBtn) {
+      perfBtn.setAttribute('aria-pressed', String(Boolean(state.perf)));
+      perfBtn.textContent = state.perf ? '性能监视：开' : '性能监视：关';
+    }
   }
 
   return {

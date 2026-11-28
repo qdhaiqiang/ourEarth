@@ -65,11 +65,12 @@
     </div>
   </section>
   <section class="settings-group">
-    <div class="settings-label"><span>渲染与声音</span></div>
+    <div class="settings-label"><span>渲染、声音与诊断</span></div>
     <div class="settings-toggles">
       <button class="ghost" type="button" id="quality-btn" aria-pressed="true">画质：高</button>
       <button class="ghost" type="button" id="ambience-btn" aria-pressed="false">氛围音：关</button>
       <button class="ghost" type="button" id="sound-btn" aria-pressed="false">音效：关</button>
+      <button class="ghost" type="button" id="perf-btn" aria-pressed="false">性能监视：关</button>
     </div>
   </section>
   <section class="settings-group">
@@ -162,6 +163,9 @@
   <p class="sky-credit">恒星：XHIP / d3-celestial · 星座：IAU · 银河带为示意，不是观测图像</p>
   <noscript><p class="sky-fallback">交互星图需要 JavaScript。最亮恒星包括天狼星、老人星、大角星、织女星、五车二、参宿七、南河三、水委一。</p></noscript>
 </section>
+
+<!-- 实时 FPS / WebGL 性能监视浮标（按需在设置开启） -->
+<div class="perf-hud" id="perf-hud" hidden aria-live="off">FPS — · — ms · — draws</div>
 
 <!-- 四角 HUD 读数 -->
 <div class="hud hud-left" id="hud-epoch">
@@ -620,16 +624,25 @@
       <span class="k">KNOWLEDGE ATLAS</span>
       <h1>知识星图</h1>
     </div>
-    <p>九大宇宙与地理领域，一张可追溯的关系网。点选星点查看出处并一键进入 3D 实验室。</p>
+    <div class="atlas-toolbar" role="search">
+      <input id="atlas-search" class="atlas-search" type="search" autocomplete="off" placeholder="筛选节点关键词（如 卫星、日食、银河）…" aria-label="筛选知识星图节点" />
+      <button class="chip" type="button" id="atlas-fav-only" aria-pressed="false">仅看收藏</button>
+      <span class="atlas-filter-count" id="atlas-filter-count">18 / 18 节点</span>
+    </div>
     <button class="ghost" id="knowledge-close" aria-label="关闭知识星图">关闭</button>
   </div>
   <div class="knowledge-layout">
     <div class="knowledge-map-wrap">
       <div class="knowledge-map" id="knowledge-map" role="group" aria-label="知识图谱"></div>
+      <div class="atlas-zoom" role="group" aria-label="星图缩放控制">
+        <button class="ghost" type="button" id="atlas-zoom-in" aria-label="放大知识星图">+</button>
+        <button class="ghost" type="button" id="atlas-zoom-out" aria-label="缩小知识星图">−</button>
+        <button class="ghost" type="button" id="atlas-zoom-reset" aria-label="重置知识星图视图">重置</button>
+      </div>
       <div class="knowledge-legend">
         <span><i class="legend-ready"></i>已接入</span>
         <span><i class="relation-key"></i>知识关系</span>
-        <span>虚线轮廓 = 规划中领域</span>
+        <span>滚轮缩放 · 拖拽平移</span>
       </div>
     </div>
     <aside class="knowledge-detail" id="knowledge-detail" aria-live="polite"></aside>

@@ -9,7 +9,7 @@ import {
 
 export interface KnowledgeAtlasHandlers {
   openLab(path: string): void;
-  playNarration(bodyId: string): void;
+  playNarration(idOrKey: string): void;
   selectBody(bodyId: string): void;
   isFavorite(id: string): boolean;
   toggleFavorite(id: string): void;
@@ -62,14 +62,71 @@ function nodeById(id: string): KnowledgeNode {
 
 export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): KnowledgeAtlas {
   const root = document.getElementById('knowledge-atlas')!;
+  const mapWrap = root.querySelector<HTMLElement>('.knowledge-map-wrap')!;
   const map = document.getElementById('knowledge-map')!;
   const detail = document.getElementById('knowledge-detail')!;
   const closeButton = document.getElementById('knowledge-close') as HTMLButtonElement;
+  const searchInput = document.getElementById('atlas-search') as HTMLInputElement | null;
+  const favOnlyBtn = document.getElementById('atlas-fav-only') as HTMLButtonElement | null;
+  const filterCountEl = document.getElementById('atlas-filter-count');
+  const zoomInBtn = document.getElementById('atlas-zoom-in') as HTMLButtonElement | null;
+  const zoomOutBtn = document.getElementById('atlas-zoom-out') as HTMLButtonElement | null;
+  const zoomResetBtn = document.getElementById('atlas-zoom-reset') as HTMLButtonElement | null;
+
   let open = false;
   let selectedDomainId = 'K01';
   let selectedNodeId: string | null = null;
+  let searchQuery = '';
+  let favOnly = false;
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+
+  function applyTransform() {
+    map.style.transform = `translate(${panX.toFixed(1)}px, ${panY.toFixed(1)}px) scale(${zoom.toFixed(3)})`;
+  }
+
+  function setZoom(next: number) {
+    zoom = Math.max(0.75, Math.min(2.2, next));
+    if (Math.abs(zoom - 1) < 0.02 && Math.hypot(panX, panY) < 4) {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+    }
+    applyTransform();
+  }
+
+  function resetView() {
+    zoom = 1;
+    panX = 0;
+    panY = 0;
+    applyTransform();
+  }
+
+  function matchingNodeIds(): Set<string> | null {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q && !favOnly) return null;
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const hits = new Set<string>();
+    for (const node of readyNodes) {
+      if (favOnly && !handlers.isFavorite(node.id)) continue;
+      if (tokens.length > 0) {
+        const domain = domainById(node.domainId);
+        const hay = `${node.id} ${node.title} ${node.summary} ${node.tags.join(' ')} ${node.aliases.join(' ')} ${domain.title}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) continue;
+      }
+      hits.add(node.id);
+    }
+    return hits;
+  }
 
   function renderMap() {
+    const matches = matchingNodeIds();
+    if (filterCountEl) {
+      const count = matches ? matches.size : readyNodes.length;
+      filterCountEl.textContent = `${count} / ${readyNodes.length} 节点`;
+    }
+
     const domainLines = KNOWLEDGE_DOMAINS.map((domain) => {
       const point = domainPoints.get(domain.id)!;
       const active = domain.id === selectedDomainId;
@@ -79,7 +136,7 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
     const membershipLines = readyNodes.map((node) => {
       const from = knowledgePoints.get(node.id)!;
       const to = domainPoints.get(node.domainId)!;
-      const active = node.domainId === selectedDomainId;
+      const active = matches ? matches.has(node.id) : node.domainId === selectedDomainId;
       return `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" class="map-membership${active ? ' is-active' : ''}" style="--node-accent:${domainById(node.domainId).accent}" />`;
     }).join('');
 
@@ -93,8 +150,9 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
     const domainButtons = KNOWLEDGE_DOMAINS.map((domain) => {
       const point = domainPoints.get(domain.id)!;
       const count = KNOWLEDGE_NODES.filter((node) => node.domainId === domain.id && node.status === 'ready').length;
-      const active = domain.id === selectedDomainId;
-      return `<button class="map-node map-domain${active ? ' is-active' : ''}" style="left:${(point.x / W) * 100}%;top:${(point.y / H) * 100}%;--node-accent:${domain.accent}" data-domain="${domain.id}" aria-pressed="${active}" aria-label="${domain.title}，${count} 个已接入知识点">
+      const active = domain.id === selectedDomainId && !matches;
+      const dimmed = Boolean(matches && !readyNodes.some((n) => n.domainId === domain.id && matches.has(n.id)));
+      return `<button class="map-node map-domain${active ? ' is-active' : ''}${dimmed ? ' is-dimmed' : ''}" style="left:${(point.x / W) * 100}%;top:${(point.y / H) * 100}%;--node-accent:${domain.accent}" data-domain="${domain.id}" aria-pressed="${active}" aria-label="${domain.title}，${count} 个已接入知识点">
         <span class="node-orb"><i></i></span>
         <span class="node-label">${domain.title}</span>
         <span class="node-count">${count}</span>
@@ -104,8 +162,11 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
     const knowledgeButtons = readyNodes.map((node) => {
       const point = knowledgePoints.get(node.id)!;
       const active = node.id === selectedNodeId;
-      const dimmed = node.domainId !== selectedDomainId && selectedNodeId === null;
-      return `<button class="map-node map-knowledge${active ? ' is-active' : ''}${dimmed ? ' is-dimmed' : ''}" style="left:${(point.x / W) * 100}%;top:${(point.y / H) * 100}%;--node-accent:${domainById(node.domainId).accent}" data-knowledge="${node.id}" aria-pressed="${active}" aria-label="${node.title}">
+      const isMatch = Boolean(matches?.has(node.id));
+      const dimmed = matches
+        ? !isMatch
+        : node.domainId !== selectedDomainId && selectedNodeId === null;
+      return `<button class="map-node map-knowledge${active ? ' is-active' : ''}${isMatch ? ' is-match' : ''}${dimmed ? ' is-dimmed' : ''}" style="left:${(point.x / W) * 100}%;top:${(point.y / H) * 100}%;--node-accent:${domainById(node.domainId).accent}" data-knowledge="${node.id}" aria-pressed="${active}" aria-label="${node.title}">
         <span class="node-orb"><i></i></span>
         <span class="node-label">${node.title}</span>
       </button>`;
@@ -152,6 +213,26 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
           ${node.labRoute ? `<button class="cta" data-action="lab" data-target="${node.labRoute}">进入实验</button>` : ''}
           ${node.narrationIds?.length ? `<button class="ghost" data-action="narrate" data-target="${node.narrationIds[0]}">播放讲解</button>` : ''}
           ${node.bodyId ? `<button class="ghost" data-action="body" data-target="${node.bodyId}">定位天体</button>` : ''}
+        </div>
+      `;
+      return;
+    }
+
+    const matches = matchingNodeIds();
+    if (matches) {
+      const matchedNodes = readyNodes.filter((n) => matches.has(n.id));
+      detail.innerHTML = `
+        <div class="detail-kicker" style="--node-accent:var(--corona)">FILTERED ATLAS</div>
+        <h2>${favOnly ? '已收藏知识节点' : `筛选：“${searchQuery.trim()}”`}</h2>
+        <div class="detail-meta"><span>命中 ${matchedNodes.length} 个节点</span><span>${favOnly ? '收藏筛选已开启' : '全领域匹配'}</span></div>
+        <div class="detail-node-list">
+          ${matchedNodes.length === 0
+            ? `<p class="detail-summary">${favOnly ? '暂无收藏节点。先点选任意知识点并点击“收藏”即可加入。' : '未找到匹配节点，试试“卫星 / 极光 / 银河 / 日食 / 地球”。'}</p>`
+            : matchedNodes.map((item) => `<button data-knowledge="${item.id}">
+                <span class="list-status">${item.domainId}</span>
+                <b>${item.title}</b>
+                <small>${item.summary}</small>
+              </button>`).join('')}
         </div>
       `;
       return;
@@ -211,7 +292,64 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
     if (returnFocus) document.querySelector<HTMLAnchorElement>('[data-route-name="atlas"]')?.focus();
   }
 
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    selectedNodeId = null;
+    renderMap();
+    renderDetail();
+  });
+
+  favOnlyBtn?.addEventListener('click', () => {
+    favOnly = !favOnly;
+    favOnlyBtn.classList.toggle('is-on', favOnly);
+    favOnlyBtn.setAttribute('aria-pressed', String(favOnly));
+    selectedNodeId = null;
+    renderMap();
+    renderDetail();
+  });
+
+  zoomInBtn?.addEventListener('click', () => setZoom(zoom * 1.2));
+  zoomOutBtn?.addEventListener('click', () => setZoom(zoom / 1.2));
+  zoomResetBtn?.addEventListener('click', resetView);
+
+  mapWrap.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
+    setZoom(zoom * factor);
+  }, { passive: false });
+
+  let dragging = false;
+  let moved = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let startPanX = 0;
+  let startPanY = 0;
+
+  mapWrap.addEventListener('pointerdown', (event) => {
+    if ((event.target as HTMLElement).closest('.atlas-zoom')) return;
+    dragging = true;
+    moved = false;
+    dragStartX = event.clientX;
+    dragStartY = event.clientY;
+    startPanX = panX;
+    startPanY = panY;
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const dx = event.clientX - dragStartX;
+    const dy = event.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    if (!moved) return;
+    panX = Math.max(-320, Math.min(320, startPanX + dx));
+    panY = Math.max(-240, Math.min(240, startPanY + dy));
+    applyTransform();
+  });
+  window.addEventListener('pointerup', () => {
+    dragging = false;
+  });
+
   map.addEventListener('click', (event) => {
+    if (moved) return;
     const target = event.target as HTMLElement;
     const domainButton = target.closest<HTMLElement>('[data-domain]');
     const knowledgeButton = target.closest<HTMLElement>('[data-knowledge]');
@@ -230,6 +368,7 @@ export function createKnowledgeAtlas(handlers: KnowledgeAtlasHandlers): Knowledg
     if (!action?.dataset.action) return;
     if (action.dataset.action === 'favorite') {
       handlers.toggleFavorite(action.dataset.target!);
+      renderMap();
       renderDetail();
       return;
     }
