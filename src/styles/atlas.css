@@ -251,6 +251,62 @@
 .interior-row span { text-align: right; font-family: var(--mono); font-size: 9.5px; color: var(--corona); }
 .interior-row small { grid-column: 2 / -1; color: var(--slate); font-size: 9.5px; }
 
+/* ---------- 天体表面重力与 100m 自由落体对比器 ---------- */
+.focus-gravity {
+  margin: 8px 0 10px;
+  padding: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: rgba(232, 237, 245, 0.04);
+}
+.grav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--slate);
+  margin-bottom: 8px;
+}
+.grav-head .grav-replay { font-size: 10px; padding: 2px 7px; }
+.grav-tubes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.grav-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.grav-col b { font-size: 10.5px; color: var(--star); }
+.grav-col small { font-family: var(--mono); font-size: 9.5px; color: var(--corona); }
+.grav-tube {
+  position: relative;
+  width: 28px;
+  height: 76px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(90, 209, 192, 0.06), rgba(242, 179, 61, 0.1));
+  overflow: hidden;
+}
+.grav-ball {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+.grav-ball.is-earth { background: var(--terra); box-shadow: 0 0 10px var(--terra); }
+.grav-ball.is-target { background: var(--corona); box-shadow: 0 0 10px var(--corona); }
+.grav-stats {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--slate);
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.grav-stats b { color: var(--star); font-family: var(--mono); font-weight: 560; }
+
 /* ---------- 地火霍曼转移面板 ---------- */
 .transfer-panel {
   position: fixed;

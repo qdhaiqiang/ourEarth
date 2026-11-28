@@ -78,6 +78,11 @@ export const SCIENCE_MODELS = [
     validFromJd: 2378497.5, validToJd: 2469807.5, sourceIds: ['src.jpl-standish'], implementation: 'src/science/transfer.ts',
     limitations: '共面圆轨道霍曼转移近似（1.0 AU → 1.523679 AU），用于演示地火发射窗口与相位角，不用于实际深空测控。',
   },
+  {
+    id: 'planet.gravity', op: 'physics.freefall', version: '1.0.0', level: 'M1',
+    validFromJd: 2378497.5, validToJd: 2469807.5, sourceIds: ['src.nasa-planetary-fact-sheets'], implementation: 'src/science/gravity.ts',
+    limitations: '匀强近地表真空自由落体（忽略空气阻力与自转离心力），气巨星取 1 bar 气压面参考重力。',
+  },
 ] as const satisfies readonly ScienceModel[];
 
 const modelsById = new Map<string, ScienceModel>(SCIENCE_MODELS.map((model) => [model.id, model]));

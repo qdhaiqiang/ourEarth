@@ -18,6 +18,7 @@ const result = await build({
       export * from './src/science/cosmic.ts';
       export * from './src/science/geography.ts';
       export * from './src/science/transfer.ts';
+      export * from './src/science/gravity.ts';
       export * from './src/science/models.ts';
       export { STANDISH } from './src/data/bodies.ts';
     `,
@@ -91,6 +92,8 @@ function evaluateModel(testCase) {
       return { route: science.greatCircleRoute(input.lat1Deg, input.lon1Deg, input.lat2Deg, input.lon2Deg) };
     case 'transfer.hohmann':
       return { transfer: science.hohmannTransferMetrics(input.r1Au, input.r2Au) };
+    case 'planet.gravity':
+      return { drop: science.evaluateFreeFall(input.heightMeters, input.gravityMS2) };
     default:
       fail(`没有模型求值器：${testCase.modelId}`);
   }

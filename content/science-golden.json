@@ -162,6 +162,22 @@
       "path": "transfer.idealPhaseAngleDeg",
       "expected": 44.34,
       "tolerance": 0.1
+    },
+    {
+      "id": "gravity.earth-100m-drop",
+      "modelId": "planet.gravity",
+      "input": { "heightMeters": 100, "gravityMS2": 9.80665 },
+      "path": "drop.fallTimeSec",
+      "expected": 4.516007557517875,
+      "tolerance": 1e-6
+    },
+    {
+      "id": "gravity.moon-100m-drop",
+      "modelId": "planet.gravity",
+      "input": { "heightMeters": 100, "gravityMS2": 1.62 },
+      "path": "drop.fallTimeSec",
+      "expected": 11.11111111111111,
+      "tolerance": 1e-6
     }
   ]
 }

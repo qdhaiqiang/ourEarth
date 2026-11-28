@@ -6,6 +6,7 @@
 import { BODIES } from '../data/bodies.js';
 import type { BodyInterior } from '../data/interiors.js';
 import type { BrightStar3D } from '../render/starfield.js';
+import { BODY_GRAVITY, EARTH_STANDARD_G, evaluateFreeFall } from '../science/gravity.js';
 import { stampFromJd } from '../science/time.js';
 import type { PickableBody } from '../render/solar.js';
 import type { SolarLayers } from '../render/solar.js';
@@ -77,10 +78,91 @@ export function createHud(h: HudHandlers): Hud {
   const followFocus = document.getElementById('focus-follow') as HTMLButtonElement;
   const narrateFocus = document.getElementById('focus-narrate') as HTMLButtonElement;
   const cutawayFocus = document.getElementById('focus-cutaway') as HTMLButtonElement;
+  const gravityFocus = document.getElementById('focus-gravity') as HTMLButtonElement | null;
+  const gravityBox = document.getElementById('focus-gravity-box');
   const skyStarFocus = document.getElementById('focus-sky-star') as HTMLButtonElement | null;
   const interiorLegend = document.getElementById('focus-interior')!;
   const closeFocus = document.getElementById('focus-close')!;
   let activeStarHip: string | null = null;
+  let activeBodyId: string | null = null;
+  let gravityOpen = false;
+  let gravityRaf = 0;
+
+  function stopGravityAnim() {
+    if (gravityRaf) {
+      cancelAnimationFrame(gravityRaf);
+      gravityRaf = 0;
+    }
+  }
+
+  function runGravityDrop(bodyId: string) {
+    if (!gravityBox) return;
+    stopGravityAnim();
+    const spec = BODY_GRAVITY[bodyId];
+    if (!spec) return;
+    const DROP_H = 100; // 100 米真空自由落体对比
+    const earthDrop = evaluateFreeFall(DROP_H, EARTH_STANDARD_G);
+    const targetDrop = evaluateFreeFall(DROP_H, spec.gravityMS2);
+
+    gravityBox.hidden = false;
+    gravityBox.innerHTML = `
+      <div class="grav-head">
+        <span>100 m 真空自由落体对比</span>
+        <button class="ghost grav-replay" type="button">重新投放</button>
+      </div>
+      <div class="grav-tubes">
+        <div class="grav-col">
+          <div class="grav-tube"><i class="grav-ball is-earth"></i></div>
+          <b>地球 1.00g</b>
+          <small>${earthDrop.fallTimeSec.toFixed(2)} s</small>
+        </div>
+        <div class="grav-col">
+          <div class="grav-tube"><i class="grav-ball is-target"></i></div>
+          <b>${spec.zh} ${targetDrop.relativeG.toFixed(2)}g</b>
+          <small>${targetDrop.fallTimeSec.toFixed(2)} s</small>
+        </div>
+      </div>
+      <div class="grav-stats">
+        <span>表面重力 <b>${spec.gravityMS2.toFixed(2)} m/s²</b></span>
+        <span>逃逸速度 <b>${spec.escapeVelocityKmS.toFixed(2)} km/s</b></span>
+        <span>60 kg 宇航员等效体重 <b>${targetDrop.apparentKgOf60Kg.toFixed(1)} kg</b></span>
+      </div>
+    `;
+
+    const earthBall = gravityBox.querySelector<HTMLElement>('.grav-ball.is-earth')!;
+    const targetBall = gravityBox.querySelector<HTMLElement>('.grav-ball.is-target')!;
+    const replayBtn = gravityBox.querySelector<HTMLButtonElement>('.grav-replay')!;
+    replayBtn.addEventListener('click', () => runGravityDrop(bodyId));
+
+    const start = performance.now();
+    const maxTime = Math.max(earthDrop.fallTimeSec, targetDrop.fallTimeSec);
+    const step = (now: number) => {
+      const t = (now - start) / 1000;
+      const yEarth = Math.min(1, (0.5 * EARTH_STANDARD_G * t * t) / DROP_H);
+      const yTarget = Math.min(1, (0.5 * spec.gravityMS2 * t * t) / DROP_H);
+      earthBall.style.top = `${(yEarth * 82).toFixed(1)}%`;
+      targetBall.style.top = `${(yTarget * 82).toFixed(1)}%`;
+      if (t < maxTime + 0.2 && gravityOpen) {
+        gravityRaf = requestAnimationFrame(step);
+      } else {
+        gravityRaf = 0;
+      }
+    };
+    gravityRaf = requestAnimationFrame(step);
+  }
+
+  function closeGravityBox() {
+    gravityOpen = false;
+    stopGravityAnim();
+    if (gravityBox) {
+      gravityBox.hidden = true;
+      gravityBox.innerHTML = '';
+    }
+    if (gravityFocus) {
+      gravityFocus.classList.remove('is-on');
+      gravityFocus.setAttribute('aria-pressed', 'false');
+    }
+  }
   const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
   const layerBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-layer]'));
   const speedBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dock-speed]'));
@@ -96,6 +178,17 @@ export function createHud(h: HudHandlers): Hud {
   followFocus.addEventListener('click', () => h.onFocusFollow());
   narrateFocus.addEventListener('click', () => h.onFocusNarrate());
   cutawayFocus.addEventListener('click', () => h.onFocusCutaway());
+  gravityFocus?.addEventListener('click', () => {
+    if (!activeBodyId || !BODY_GRAVITY[activeBodyId]) return;
+    if (gravityOpen) {
+      closeGravityBox();
+    } else {
+      gravityOpen = true;
+      gravityFocus.classList.add('is-on');
+      gravityFocus.setAttribute('aria-pressed', 'true');
+      runGravityDrop(activeBodyId);
+    }
+  });
   skyStarFocus?.addEventListener('click', () => {
     if (activeStarHip) h.onFocusSkyStar(activeStarHip);
   });
@@ -159,6 +252,9 @@ export function createHud(h: HudHandlers): Hud {
     },
     showFocus(b, jd) {
       activeStarHip = null;
+      activeBodyId = b.body.id;
+      closeGravityBox();
+      if (gravityFocus) gravityFocus.hidden = !BODY_GRAVITY[b.body.id];
       if (skyStarFocus) skyStarFocus.hidden = true;
       followFocus.hidden = false;
       focus.hidden = false;
@@ -194,6 +290,9 @@ export function createHud(h: HudHandlers): Hud {
     },
     showStarFocus(star) {
       activeStarHip = star.hipId;
+      activeBodyId = null;
+      closeGravityBox();
+      if (gravityFocus) gravityFocus.hidden = true;
       focus.hidden = false;
       focusName.textContent = star.name === star.originalName ? star.name : `${star.name} · ${star.originalName}`;
       focusMeta.innerHTML = '';
@@ -221,6 +320,9 @@ export function createHud(h: HudHandlers): Hud {
     },
     hideFocus() {
       activeStarHip = null;
+      activeBodyId = null;
+      closeGravityBox();
+      if (gravityFocus) gravityFocus.hidden = true;
       if (skyStarFocus) skyStarFocus.hidden = true;
       focus.hidden = true;
     },
