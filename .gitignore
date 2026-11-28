@@ -7,6 +7,4 @@ dist/
 *.log
 .DS_Store
 .tts-models/
-public/assets/narration/
-
 g2pW/

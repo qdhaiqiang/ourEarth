@@ -28,7 +28,7 @@ import { createLocalDataDrawer } from './ui/localDataDrawer.js';
 import { createSettingsPanel, applyAppearance } from './ui/settings.js';
 import { createCinematicTour } from './ui/tour.js';
 import { createLocalStore, type FontScaleId, type ThemeId } from './data/localStore.js';
-import { createRouter, parseRoute, replaceQuery, type Route } from './ui/router.js';
+import { appAssetUrl, createRouter, parseRoute, replaceQuery, type Route } from './ui/router.js';
 import type { SolarLayers } from './render/solar.js';
 import type { MoonLabLayer } from './render/lunarLab.js';
 import type { OrbitLabLayer } from './render/orbitLab.js';
@@ -1427,6 +1427,6 @@ void bootstrap().catch((err) => {
 // 注册离线 PWA Service Worker（生产与本地 HTTP 预览均可静默缓存静态资源）
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+    void navigator.serviceWorker.register(appAssetUrl('/sw.js')).catch(() => undefined);
   });
 }

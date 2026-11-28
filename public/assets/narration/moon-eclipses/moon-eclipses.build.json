@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.moon-eclipses",
+  "unitId": "moon.eclipses",
+  "title": "月相与日月食的几何秘密",
+  "language": "zh-CN",
+  "voice": "zh_CN-chaowen-medium",
+  "engine": "piper 1.8.0",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "facts": [
+    {
+      "key": "moon.distance",
+      "displayValue": "384,400 km",
+      "src": "src.nasa-moon-facts",
+      "method": "cited",
+      "note": "NASA Moon Facts：月球平均距地球 384,400 km"
+    },
+    {
+      "key": "moon.synodic-month",
+      "displayValue": "29.53 天",
+      "src": "src.nasa-moon-facts",
+      "method": "cited",
+      "note": "朔望月约 29.53 天，恒星月约 27.32 天"
+    },
+    {
+      "key": "moon.inclination",
+      "displayValue": "5.15°",
+      "src": "src.nasa-eclipses",
+      "method": "cited",
+      "note": "白道相对黄道倾斜约 5.15°，因此多数新月和满月从影锥上方或下方掠过"
+    }
+  ],
+  "sampleRate": 22050,
+  "gapS": 0.35,
+  "totalDurationS": 76.175,
+  "lines": [
+    {
+      "i": 1,
+      "file": "line-01.wav",
+      "text": "月亮每个月都有圆缺变化，但为什么不是每个月都有月食？",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "view",
+          "target": "inner"
+        },
+        {
+          "kind": "focus",
+          "target": "moon"
+        },
+        {
+          "kind": "follow",
+          "on": true
+        },
+        {
+          "kind": "play",
+          "on": false
+        }
+      ],
+      "startS": 0,
+      "durationS": 5.828,
+      "endS": 5.828,
+      "md5": "7f43b124d01e190d96307b9ee50a7acb"
+    },
+    {
+      "i": 2,
+      "file": "line-02.wav",
+      "text": "先澄清最常见的误解：平时看到的弯月，并不是地球的影子挡住了月亮。",
+      "emphasis": "misconception",
+      "highlights": [],
+      "startS": 6.178,
+      "durationS": 7.512,
+      "endS": 13.69,
+      "md5": "553917d3a33dd882e907d5cd895ae4dd"
+    },
+    {
+      "i": 3,
+      "file": "line-03.wav",
+      "text": "太阳永远照亮月球朝向太阳的那一半，只是我们从地球看过去的角度每天都在变。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "speed",
+          "daysPerSec": 2
+        },
+        {
+          "kind": "play",
+          "on": true
+        }
+      ],
+      "startS": 14.04,
+      "durationS": 8.022,
+      "endS": 22.062,
+      "md5": "50d707a47f8597eef458c29118252be0"
+    },
+    {
+      "i": 4,
+      "file": "line-04.wav",
+      "text": "从新月到满月再回到新月，这一整轮月相周期大约是 29.5 天。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 22.412,
+      "durationS": 8.115,
+      "endS": 30.527,
+      "md5": "02d92c7f4d09d49a8ba30bc68d92f3fb"
+    },
+    {
+      "i": 5,
+      "file": "line-05.wav",
+      "text": "既然每次满月地球都在太阳和月亮之间，为什么地球影子大多会错过月亮？",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "focus",
+          "target": "earth"
+        }
+      ],
+      "startS": 30.877,
+      "durationS": 7.338,
+      "endS": 38.215,
+      "md5": "d635268cd3108b0c8fe52ff6c61f3a74"
+    },
+    {
+      "i": 6,
+      "file": "line-06.wav",
+      "text": "秘密在于倾角：月球绕地球的轨道相对地球公转面倾斜了大约 5.15 度。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 38.565,
+      "durationS": 8.847,
+      "endS": 47.412,
+      "md5": "99a5b35487077309b72ed401d43ca37c"
+    },
+    {
+      "i": 7,
+      "file": "line-07.wav",
+      "text": "月球离地球平均有 384,400 公里，这五度多的倾角足以让它常从影锥上下掠过。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 47.762,
+      "durationS": 10.739,
+      "endS": 58.501,
+      "md5": "99740352a4e59ca3c6d5cd27f6e33b46"
+    },
+    {
+      "i": 8,
+      "file": "line-08.wav",
+      "text": "只有当新月或满月恰好走到两条轨道的交点附近，日地月排成一线，食才会发生。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 58.851,
+      "durationS": 8.673,
+      "endS": 67.524,
+      "md5": "02737869fada325217be1ad455f4634a"
+    },
+    {
+      "i": 9,
+      "file": "line-09.wav",
+      "text": "打开顶栏的月相与食实验室，切换太空和地球视角，亲眼看看影锥与交点线吧。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "play",
+          "on": false
+        },
+        {
+          "kind": "speed",
+          "daysPerSec": 1
+        },
+        {
+          "kind": "hint",
+          "target": "timeline"
+        }
+      ],
+      "startS": 67.874,
+      "durationS": 8.301,
+      "endS": 76.175,
+      "md5": "9aea00f6b810f48185f012d07374eac3"
+    }
+  ]
+}

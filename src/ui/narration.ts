@@ -9,6 +9,7 @@
 import { BODIES, SOURCES } from '../data/bodies.js';
 import type { SolarLayers } from '../render/solar.js';
 import type { ViewKey } from '../render/scale.js';
+import { appAssetUrl } from './router.js';
 
 export interface NarrationHighlight {
   kind: 'view' | 'focus' | 'follow' | 'layer' | 'epoch' | 'speed' | 'play' | 'hint';
@@ -100,23 +101,23 @@ export interface Narration {
 
 /** 讲解 ID / bodyId → 构建快照路径；文件由 scripts/build-narration.mjs 生成 */
 const UNITS: Record<string, string> = {
-  earth: '/assets/narration/earth-seasons/earth-seasons.build.json',
-  'narr.earth-seasons': '/assets/narration/earth-seasons/earth-seasons.build.json',
-  pluto: '/assets/narration/pluto-dwarf/pluto-dwarf.build.json',
-  'narr.pluto-dwarf': '/assets/narration/pluto-dwarf/pluto-dwarf.build.json',
-  moon: '/assets/narration/moon-eclipses/moon-eclipses.build.json',
-  'narr.moon-eclipses': '/assets/narration/moon-eclipses/moon-eclipses.build.json',
-  'narr.satellite-orbits': '/assets/narration/satellite-orbits/satellite-orbits.build.json',
-  sun: '/assets/narration/cosmic-scales/cosmic-scales.build.json',
-  'narr.cosmic-scales': '/assets/narration/cosmic-scales/cosmic-scales.build.json',
+  earth: appAssetUrl('/assets/narration/earth-seasons/earth-seasons.build.json'),
+  'narr.earth-seasons': appAssetUrl('/assets/narration/earth-seasons/earth-seasons.build.json'),
+  pluto: appAssetUrl('/assets/narration/pluto-dwarf/pluto-dwarf.build.json'),
+  'narr.pluto-dwarf': appAssetUrl('/assets/narration/pluto-dwarf/pluto-dwarf.build.json'),
+  moon: appAssetUrl('/assets/narration/moon-eclipses/moon-eclipses.build.json'),
+  'narr.moon-eclipses': appAssetUrl('/assets/narration/moon-eclipses/moon-eclipses.build.json'),
+  'narr.satellite-orbits': appAssetUrl('/assets/narration/satellite-orbits/satellite-orbits.build.json'),
+  sun: appAssetUrl('/assets/narration/cosmic-scales/cosmic-scales.build.json'),
+  'narr.cosmic-scales': appAssetUrl('/assets/narration/cosmic-scales/cosmic-scales.build.json'),
 };
 
 const PROBE_ENTRIES: ReadonlyArray<{ key: string; bodyId: string; path: string }> = [
-  { key: 'narr.earth-seasons', bodyId: 'earth', path: '/assets/narration/earth-seasons/earth-seasons.build.json' },
-  { key: 'narr.pluto-dwarf', bodyId: 'pluto', path: '/assets/narration/pluto-dwarf/pluto-dwarf.build.json' },
-  { key: 'narr.moon-eclipses', bodyId: 'moon', path: '/assets/narration/moon-eclipses/moon-eclipses.build.json' },
-  { key: 'narr.satellite-orbits', bodyId: 'earth', path: '/assets/narration/satellite-orbits/satellite-orbits.build.json' },
-  { key: 'narr.cosmic-scales', bodyId: 'sun', path: '/assets/narration/cosmic-scales/cosmic-scales.build.json' },
+  { key: 'narr.earth-seasons', bodyId: 'earth', path: appAssetUrl('/assets/narration/earth-seasons/earth-seasons.build.json') },
+  { key: 'narr.pluto-dwarf', bodyId: 'pluto', path: appAssetUrl('/assets/narration/pluto-dwarf/pluto-dwarf.build.json') },
+  { key: 'narr.moon-eclipses', bodyId: 'moon', path: appAssetUrl('/assets/narration/moon-eclipses/moon-eclipses.build.json') },
+  { key: 'narr.satellite-orbits', bodyId: 'earth', path: appAssetUrl('/assets/narration/satellite-orbits/satellite-orbits.build.json') },
+  { key: 'narr.cosmic-scales', bodyId: 'sun', path: appAssetUrl('/assets/narration/cosmic-scales/cosmic-scales.build.json') },
 ];
 
 function fmtTime(sec: number): string {

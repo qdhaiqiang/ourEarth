@@ -27,8 +27,48 @@ const ROUTES: Record<RouteName, Omit<Route, 'name'>> = {
   'not-found': { path: '/404', title: '未找到这个坐标 · 我们的地球' },
 };
 
+const KNOWN_SUFFIXES = [
+  '/lab/earth',
+  '/lab/moon',
+  '/lab/orbits',
+  '/lab/cosmic',
+  '/sky',
+  '/atlas',
+  '/search',
+] as const;
+
+function detectBasePath(pathname: string): string {
+  const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+  for (const suffix of KNOWN_SUFFIXES) {
+    if (clean === suffix) return '';
+    if (clean.endsWith(suffix)) return clean.slice(0, clean.length - suffix.length);
+  }
+  return clean === '/' ? '' : clean;
+}
+
+/** 自动兼容根路径（/）与子路径托管（如 GitHub Pages 的 /ourEarth） */
+export const APP_BASE = typeof location !== 'undefined' ? detectBasePath(location.pathname) : '';
+
+export function withBase(path: string): string {
+  if (!APP_BASE) return path;
+  if (path === APP_BASE || path.startsWith(`${APP_BASE}/`) || path.startsWith(`${APP_BASE}?`)) return path;
+  return `${APP_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function stripBase(pathname: string): string {
+  const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+  if (APP_BASE && clean === APP_BASE) return '/';
+  if (APP_BASE && clean.startsWith(`${APP_BASE}/`)) return clean.slice(APP_BASE.length) || '/';
+  return clean;
+}
+
+export function appAssetUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${APP_BASE}${normalized}`;
+}
+
 export function parseRoute(pathname: string): Route {
-  const path = pathname.replace(/\/+$/, '') || '/';
+  const path = stripBase(pathname);
   for (const name of Object.keys(ROUTES) as RouteName[]) {
     if (name !== 'not-found' && ROUTES[name].path === path) {
       return { name, ...ROUTES[name] };
@@ -54,7 +94,9 @@ export function createRouter(): Router {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-route]');
     if (!anchor || anchor.target === '_blank') return;
-    const url = new URL(anchor.href, location.href);
+    const rawHref = anchor.getAttribute('href') ?? '/';
+    const target = rawHref.startsWith('/') ? withBase(rawHref) : rawHref;
+    const url = new URL(target, location.href);
     if (url.origin !== location.origin) return;
     event.preventDefault();
     history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
@@ -66,7 +108,8 @@ export function createRouter(): Router {
   return {
     current: () => parseRoute(location.pathname),
     navigate(path, options = {}) {
-      const url = new URL(path, location.href);
+      const target = path.startsWith('/') ? withBase(path) : path;
+      const url = new URL(target, location.href);
       if (url.origin !== location.origin) return;
       if (options.replace) history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
       else history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);

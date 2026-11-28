@@ -16,5 +16,13 @@ const routes = [
 for (const [route, prefix] of routes) {
   const target = resolve(root, route, 'index.html');
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, source.replaceAll('"./assets/', `"${prefix}assets/`));
+  const html = source
+    .replaceAll('"./assets/', `"${prefix}assets/`)
+    .replaceAll('"./manifest.webmanifest"', `"${prefix}manifest.webmanifest"`)
+    .replaceAll('"./icon.svg"', `"${prefix}icon.svg"`);
+  await writeFile(target, html);
 }
+
+// GitHub Pages 静态托管：禁用 Jekyll 处理并生成 SPA 回退 404.html
+await writeFile(resolve(root, '.nojekyll'), '');
+await writeFile(resolve(root, '404.html'), source);

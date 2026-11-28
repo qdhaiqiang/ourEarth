@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.satellite-orbits",
+  "unitId": "satellite.orbits",
+  "title": "卫星为什么不会掉下来",
+  "language": "zh-CN",
+  "voice": "zh_CN-chaowen-medium",
+  "engine": "piper 1.8.0",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "facts": [
+    {
+      "key": "satellite.leo-velocity",
+      "displayValue": "7.67 km/s",
+      "src": "src.nasa-solar-system-orbits",
+      "method": "computed",
+      "note": "本引擎按 WGS84 引力常数实算 400 km 圆轨道速度 7.67 km/s，周期 92.4 分钟"
+    },
+    {
+      "key": "satellite.geo-altitude",
+      "displayValue": "35,786 km",
+      "src": "src.nasa-solar-system-orbits",
+      "method": "computed",
+      "note": "地球同步轨道高度约 35,786 km，速度 3.07 km/s，周期匹配恒星日 23h 56m 4s"
+    },
+    {
+      "key": "earth.radius",
+      "displayValue": "6,371 km",
+      "src": "src.nasa-earth-facts",
+      "method": "cited",
+      "note": "NASA Earth Fact Sheet 平均半径 6,371 km"
+    }
+  ],
+  "sampleRate": 22050,
+  "gapS": 0.35,
+  "totalDurationS": 73.712,
+  "lines": [
+    {
+      "i": 1,
+      "file": "line-01.wav",
+      "text": "头顶上成千上万颗人造卫星，是不是因为飞出了地球引力才不会掉下来？",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "view",
+          "target": "inner"
+        },
+        {
+          "kind": "focus",
+          "target": "earth"
+        },
+        {
+          "kind": "follow",
+          "on": true
+        },
+        {
+          "kind": "play",
+          "on": false
+        }
+      ],
+      "startS": 0,
+      "durationS": 7.163,
+      "endS": 7.163,
+      "md5": "9ad5509f3a3be59428dabc02fff137c7"
+    },
+    {
+      "i": 2,
+      "file": "line-02.wav",
+      "text": "完全相反：在 400 公里高的空间站，地球引力依然有地面的近九成。",
+      "emphasis": "misconception",
+      "highlights": [],
+      "startS": 7.513,
+      "durationS": 8.301,
+      "endS": 15.814,
+      "md5": "e46f5bec4dc46e3afacf8762fcb63c19"
+    },
+    {
+      "i": 3,
+      "file": "line-03.wav",
+      "text": "卫星其实一直在朝地球自由下落，但它同时以每秒 7.67 公里的高速横向飞驰。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 16.164,
+      "durationS": 9.497,
+      "endS": 25.661,
+      "md5": "5f1b8c19622a866bf92646c654d14d68"
+    },
+    {
+      "i": 4,
+      "file": "line-04.wav",
+      "text": "它每下落一米，地球弧面也恰好向下弯了一米，于是它不断错过地面，形成轨道。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "layer",
+          "name": "axis",
+          "on": true
+        }
+      ],
+      "startS": 26.011,
+      "durationS": 8.255,
+      "endS": 34.266,
+      "md5": "94e93ca96c9ff033e160516fd1602e42"
+    },
+    {
+      "i": 5,
+      "file": "line-05.wav",
+      "text": "飞得越高的卫星并不是跑得越快，反而越慢——因为引力变弱，所需向心速度更小。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 34.616,
+      "durationS": 8.069,
+      "endS": 42.685,
+      "md5": "5b8986db601d5550fb33ff0f4f875844"
+    },
+    {
+      "i": 6,
+      "file": "line-06.wav",
+      "text": "在 35,786 公里同步轨，速度降到每秒 3.07 公里，周期一恒星日。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 43.035,
+      "durationS": 11.935,
+      "endS": 54.97,
+      "md5": "b7d3d80a1177d18c5f1369ab8189bce7"
+    },
+    {
+      "i": 7,
+      "file": "line-07.wav",
+      "text": "所以低轨适合空间站和星链低时延通信，中轨适合北斗导航，同步轨适合气象凝视。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 55.32,
+      "durationS": 9.137,
+      "endS": 64.457,
+      "md5": "acdba83503650a8c558ccba3ba6e91b0"
+    },
+    {
+      "i": 8,
+      "file": "line-08.wav",
+      "text": "切到顶栏的卫星轨道实验室，亲自拉动高度和倾角，观察速度与覆盖锥怎么变化吧。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "play",
+          "on": false
+        },
+        {
+          "kind": "speed",
+          "daysPerSec": 1
+        }
+      ],
+      "startS": 64.807,
+      "durationS": 8.905,
+      "endS": 73.712,
+      "md5": "4eaa28e5430e49323765ad86c8724c00"
+    }
+  ]
+}

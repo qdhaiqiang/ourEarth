@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.pluto-dwarf",
+  "unitId": "pluto.dwarf",
+  "title": "冥王星为什么被降级",
+  "language": "zh-CN",
+  "voice": "zh_CN-chaowen-medium",
+  "engine": "piper 1.8.0",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-27"
+  },
+  "facts": [
+    {
+      "key": "pluto.elements",
+      "displayValue": "a 39.48 AU · e 0.249 · i 17.1°",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎展开 Table 1 在 JD 2451545 实算 a=39.482 AU、e=0.24884、i=17.14°；NASA Pluto Fact Sheet 的 J2000 平均根数为 a=39.48168677 AU、e=0.24880766、i=17.14175°"
+    },
+    {
+      "key": "pluto.e-vs-mercury",
+      "displayValue": "0.249 / 0.206",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "同一引擎实算：冥王星 e=0.24884，水星 e=0.20563（Table 1 水星行 @J2000）；冥王星更扁"
+    },
+    {
+      "key": "pluto.i-vs-mercury",
+      "displayValue": "17.14° / 7.00°（2.45 倍）",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎实算倾角：冥王星 17.14°、水星 7.00°，比值 2.45；Pluto Fact Sheet 的 J2000 倾角 17.14175°"
+    },
+    {
+      "key": "pluto.q-Q",
+      "displayValue": "29.7 / 49.3 AU",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎实算 a(1−e)=29.658 AU、a(1+e)=49.307 AU；Pluto Fact Sheet 由 J2000 根数算得 q=29.658 AU，近日点时刻实算为 1989-10-09（JD 2447808.9）"
+    },
+    {
+      "key": "pluto.inside-neptune-window",
+      "displayValue": "1979 → 1999（20 年）",
+      "src": "src.nasa-neptune-facts",
+      "method": "cited",
+      "note": "NASA Neptune: Facts 原文「brings it inside Neptune's orbit for a 20-year period every 248 Earth years … happened most recently from 1979 to 1999」；本引擎按 r_pluto<r_neptune 判据实算窗口为 1979-01-23 → 1999-01-04，长 19.95 年，同处 1979/1999 两个年度"
+    },
+    {
+      "key": "pluto.neptune-resonance",
+      "displayValue": "3 : 2",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎由两条 Table 1 轨道实算周期：海王星 164.89 年、冥王星 248.09 年，比值 1.5045≈3/2；NASA 页面表述为「for every three laps Neptune takes around the Sun, Pluto makes two」"
+    },
+    {
+      "key": "pluto.neptune-min-sep",
+      "displayValue": "18.9 AU",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎在 Table 1 适用区间 1800–2050 内每 2 天扫描两者三维间距，得到两个局部极小：18.88 AU（1896-08）与 27.29 AU（2004-03），故区间内最近距离约 18.9 AU；NASA 页面的定性表述是「This repeating pattern prevents close approaches of the two bodies」"
+    },
+    {
+      "key": "pluto.radius-vs-moon",
+      "displayValue": "0.68 倍（1,188 / 1,737 km）",
+      "src": "src.nasa-pluto-fact-sheet",
+      "method": "cited",
+      "note": "Pluto Fact Sheet 印 Volumetric mean radius 1188 km；Moon Fact Sheet 印 Volumetric mean radius 1737.4 km；比值 0.684"
+    },
+    {
+      "key": "pluto.mass-vs-moon",
+      "displayValue": "17.7%",
+      "src": "src.nasa-pluto-fact-sheet",
+      "method": "cited",
+      "note": "两张 Fact Sheet 的质量列：Pluto 0.01303×10²⁴ kg，Moon 0.07346×10²⁴ kg，比值 0.1774；Pluto/Earth 比页面上直接印 0.0022"
+    },
+    {
+      "key": "pluto-charon.barycenter",
+      "displayValue": "2,126 km > 1,188 km",
+      "src": "src.nasa-pluto-fact-sheet",
+      "method": "computed",
+      "note": "全部取页面上的数：Charon 平均距 19,596 km、质量 1.586×10²¹ kg，Pluto 质量 0.01303×10²⁴ kg。质心距冥王星中心 = 19,596 × 1.586/(13.03+1.586) = 2,126 km，大于其平均半径 1,188 km，即落在星体以外约 938 km"
+    },
+    {
+      "key": "pluto.period",
+      "displayValue": "248 年（90,560 天）",
+      "src": "src.nasa-pluto-fact-sheet",
+      "method": "cited",
+      "note": "Pluto Fact Sheet 印 Sidereal orbit period 90,560 天、Pluto/Earth 比 247.94 年；本引擎由 a^1.5 实算 248.09 年，由 Table 1 的 L̇ 反算 247.92 年，三种算法同值"
+    },
+    {
+      "key": "pluto.iau-2006",
+      "displayValue": "2006-08-24",
+      "src": "src.iau-2006-planet-definition",
+      "method": "cited",
+      "note": "IAU 公告页署名「Published on 24 August 2006, Prague」并写明当日 14:00 表决 5A/5B、6A/6B，附决议全文；6A：Pluto is a \"dwarf planet\" by the above definition and is recognized as the prototype of a new category of trans-Neptunian objects"
+    },
+    {
+      "key": "pluto.iau-criteria",
+      "displayValue": "5A (a)(b)(c)",
+      "src": "src.iau-2006-planet-definition",
+      "method": "cited",
+      "note": "5A 第 (1) 条原文：(a) is in orbit around the Sun, (b) has sufficient mass … hydrostatic equilibrium (nearly round) shape, and (c) has cleared the neighbourhood around its orbit；矮行星定义第 (c) 条为 has not cleared the neighbourhood"
+    },
+    {
+      "key": "pluto.perihelion-1989",
+      "displayValue": "1989-10-09",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎在 2440000–2445000 区间逐 0.5 天再逐 0.002 天搜索日心距极小，得 JD 2447808.9 = 1989-10-09，r=29.658 AU；公布值为 1989-09-05，差 34 天，属 Table 1 两体近似量级。解说与画面一律取本引擎实算的这一年，末句的历元即此 JD"
+    }
+  ],
+  "sampleRate": 22050,
+  "gapS": 0.35,
+  "totalDurationS": 93.286,
+  "lines": [
+    {
+      "i": 1,
+      "file": "line-01.wav",
+      "text": "把视角推到海王星以外，那里有冥王星。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "layer",
+          "name": "orbits",
+          "on": true
+        },
+        {
+          "kind": "layer",
+          "name": "kuiper",
+          "on": false
+        },
+        {
+          "kind": "follow",
+          "on": false
+        },
+        {
+          "kind": "focus",
+          "target": "pluto"
+        },
+        {
+          "kind": "view",
+          "target": "transneptunian"
+        },
+        {
+          "kind": "play",
+          "on": false
+        }
+      ],
+      "startS": 0,
+      "durationS": 4.516,
+      "endS": 4.516,
+      "md5": "a99ab279efa9762c2ca4bc049c64f12a"
+    },
+    {
+      "i": 2,
+      "file": "line-02.wav",
+      "text": "它的轨道不是圆：偏心率 0.249，比水星还扁。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 4.866,
+      "durationS": 6.211,
+      "endS": 11.077,
+      "md5": "e9cbcfc6307b4c0e96e533be506cedff"
+    },
+    {
+      "i": 3,
+      "file": "line-03.wav",
+      "text": "轨道面也翘起 17.1 度，接近水星的两倍半。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "focus",
+          "target": "neptune"
+        },
+        {
+          "kind": "view",
+          "target": "transneptunian"
+        }
+      ],
+      "startS": 11.427,
+      "durationS": 5.921,
+      "endS": 17.348,
+      "md5": "2cebd11041dbcd39643941718125798d"
+    },
+    {
+      "i": 4,
+      "file": "line-04.wav",
+      "text": "它离太阳最近 29.7，最远 49.3 个天文单位。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "focus",
+          "target": "pluto"
+        },
+        {
+          "kind": "view",
+          "target": "transneptunian"
+        }
+      ],
+      "startS": 17.698,
+      "durationS": 7.755,
+      "endS": 25.453,
+      "md5": "efc24dc1509959252828d1d558237bdf"
+    },
+    {
+      "i": 5,
+      "file": "line-05.wav",
+      "text": "所以它有 20 年时间排在海王星轨道内侧。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2447808.9
+        },
+        {
+          "kind": "view",
+          "target": "transneptunian"
+        }
+      ],
+      "startS": 25.803,
+      "durationS": 5.166,
+      "endS": 30.969,
+      "md5": "0648e5513041208429bac684bb471cff"
+    },
+    {
+      "i": 6,
+      "file": "line-06.wav",
+      "text": "最近一次是 1979 年到 1999 年。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 31.319,
+      "durationS": 7.558,
+      "endS": 38.877,
+      "md5": "8d45432280ce764c66fb052dcc8ff177"
+    },
+    {
+      "i": 7,
+      "file": "line-07.wav",
+      "text": "但两者撞不上：海王星转三圈，它转两圈。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "layer",
+          "name": "labels",
+          "on": true
+        }
+      ],
+      "startS": 39.227,
+      "durationS": 5.143,
+      "endS": 44.37,
+      "md5": "9e91073cdfff9297332d2061ddd33c10"
+    },
+    {
+      "i": 8,
+      "file": "line-08.wav",
+      "text": "这个节拍把最近距离也留在 19 个天文单位以外。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 44.72,
+      "durationS": 6.118,
+      "endS": 50.838,
+      "md5": "d1d9e56cd10d5e5ef1c3d14b34d83b78"
+    },
+    {
+      "i": 9,
+      "file": "line-09.wav",
+      "text": "另一半原因在体型：它只有月球半径的 0.68。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 51.188,
+      "durationS": 5.817,
+      "endS": 57.005,
+      "md5": "c64ca2d02fba2703fc254f349418532e"
+    },
+    {
+      "i": 10,
+      "file": "line-10.wav",
+      "text": "质量只有月球的百分之十七点七。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 57.355,
+      "durationS": 3.611,
+      "endS": 60.966,
+      "md5": "2ab0c63c215931854ed0c1143e24d4ed"
+    },
+    {
+      "i": 11,
+      "file": "line-11.wav",
+      "text": "它和冥卫一的共同质心，甚至落在冥王星以外。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 61.316,
+      "durationS": 5.004,
+      "endS": 66.32,
+      "md5": "d6fa386b330482c11165297bba82ab0c"
+    },
+    {
+      "i": 12,
+      "file": "line-12.wav",
+      "text": "2006 年 8 月 24 日，IAU 给出三条判据。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 66.67,
+      "durationS": 7.187,
+      "endS": 73.857,
+      "md5": "d942c406f859240ae97ff4671223c2c7"
+    },
+    {
+      "i": 13,
+      "file": "line-13.wav",
+      "text": "绕日、近圆、清空轨道附近——它卡在第三条。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 74.207,
+      "durationS": 5.283,
+      "endS": 79.49,
+      "md5": "82ea105486a495e34add35b6959ab9b7"
+    },
+    {
+      "i": 14,
+      "file": "line-14.wav",
+      "text": "打开柯伊伯带图层：它只是这片天体里较亮的一颗。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "layer",
+          "name": "kuiper",
+          "on": true
+        }
+      ],
+      "startS": 79.84,
+      "durationS": 5.503,
+      "endS": 85.343,
+      "md5": "cbdbc24dae2e13bdb411bcfa1e6f58c0"
+    },
+    {
+      "i": 15,
+      "file": "line-15.wav",
+      "text": "现在换你：拖时间轴回到 1989 年，看它跑赢海王星。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2447808.9
+        },
+        {
+          "kind": "view",
+          "target": "transneptunian"
+        },
+        {
+          "kind": "play",
+          "on": false
+        },
+        {
+          "kind": "speed",
+          "daysPerSec": 1
+        },
+        {
+          "kind": "hint",
+          "target": "timeline"
+        }
+      ],
+      "startS": 85.693,
+      "durationS": 7.593,
+      "endS": 93.286,
+      "md5": "823fe56575ca730aa013e454753159a6"
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "id": "narr.earth-seasons",
+  "unitId": "earth.seasons",
+  "title": "四季为什么形成",
+  "language": "zh-CN",
+  "voice": "zh_CN-chaowen-medium",
+  "engine": "piper 1.8.0",
+  "voiceSource": {
+    "repo": "rhasspy/piper-voices",
+    "path": "zh/zh_CN/chaowen/medium",
+    "modelMd5": "6a5fa2ac1cdacad3deb10eb60844a35d",
+    "configMd5": "6f17b303f822019552ca45568ba62f3c",
+    "datasetLicense": "CC0",
+    "baseVoice": "en_US-hifi_tts_92-medium",
+    "baseLicense": "CC BY 4.0 · Hi-Fi Multi-Speaker English TTS (NVIDIA)，录音人 Cori Samuel",
+    "verifiedAt": "2026-11-26"
+  },
+  "facts": [
+    {
+      "key": "earth.obliquity",
+      "displayValue": "23.44°",
+      "src": "src.nasa-earth-facts",
+      "method": "cited",
+      "note": "Earth Fact Sheet「Obliquity to orbit (deg) 23.44」，与 src/data/bodies.ts 的 obliquityDeg 同源"
+    },
+    {
+      "key": "earth.aphelion-2026",
+      "displayValue": "1.017 AU",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎实算 2026-07-05 得 1.0167 AU；NASA 值 152.100×10⁶ km = 1.01671 AU"
+    },
+    {
+      "key": "earth.perihelion-2027",
+      "displayValue": "0.983 AU",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎实算 2027-01-04（JD 2461410.0）得 0.9833 AU；NASA 值 147.095×10⁶ km = 0.98326 AU"
+    },
+    {
+      "key": "earth.distance-spread",
+      "displayValue": "3.4%",
+      "src": "src.nasa-spaceplace-seasons",
+      "method": "computed",
+      "note": "实算 1.0167 ÷ 0.9833 − 1 = 3.4%；NASA Space Place 给出近日点约 91,400,000 英里、远日点约 94,500,000 英里（差约 310 万英里，同为 3.4% 量级）"
+    },
+    {
+      "key": "earth.solstice-dates",
+      "displayValue": "2026-06-21 / 2026-12-22",
+      "src": "src.jpl-standish",
+      "method": "computed",
+      "note": "本引擎取地球日心黄经越过 270° / 90° 的时刻（JD 2461213.233 / 2461396.737），换算到 UTC 日历为 2026-06-21 与 2026-12-22；与公开年历相差 ≤1 天，属 JPL Table 1 的精度量级。解说与画面一律取本引擎实算值"
+    }
+  ],
+  "sampleRate": 22050,
+  "gapS": 0.35,
+  "totalDurationS": 85.559,
+  "lines": [
+    {
+      "i": 1,
+      "file": "line-01.wav",
+      "text": "先问一个关于夏天的问题：地球是不是离太阳更近了？",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "layer",
+          "name": "orbits",
+          "on": true
+        },
+        {
+          "kind": "focus",
+          "target": "earth"
+        },
+        {
+          "kind": "view",
+          "target": "inner"
+        },
+        {
+          "kind": "play",
+          "on": false
+        }
+      ],
+      "startS": 0,
+      "durationS": 4.992,
+      "endS": 4.992,
+      "md5": "d81fd20cb8a48fc2a97ff4154db287ab"
+    },
+    {
+      "i": 2,
+      "file": "line-02.wav",
+      "text": "七月，地球在远日点，距离太阳约 1.017 个天文单位。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461226.5
+        },
+        {
+          "kind": "layer",
+          "name": "axis",
+          "on": true
+        }
+      ],
+      "startS": 5.342,
+      "durationS": 7.268,
+      "endS": 12.61,
+      "md5": "63b4a757bb104cf1072cde425f21516b"
+    },
+    {
+      "i": 3,
+      "file": "line-03.wav",
+      "text": "一月，它经过近日点，约 0.983 个天文单位——比夏天还近一点。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461410
+        }
+      ],
+      "startS": 12.96,
+      "durationS": 8.568,
+      "endS": 21.528,
+      "md5": "9aef78c03a9fd03bbc9fe0ea8271d4d9"
+    },
+    {
+      "i": 4,
+      "file": "line-04.wav",
+      "text": "这两者只差百分之三点四，撑不起几十度的温差。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 21.878,
+      "durationS": 5.48,
+      "endS": 27.358,
+      "md5": "b0df3746f1a3c38c421c97d32875b017"
+    },
+    {
+      "i": 5,
+      "file": "line-05.wav",
+      "text": "真正的开关是地轴：它倾斜 23.44 度，而且在一年里始终指向同一个方向。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461371.1
+        },
+        {
+          "kind": "layer",
+          "name": "axis",
+          "on": true
+        },
+        {
+          "kind": "follow",
+          "on": true
+        }
+      ],
+      "startS": 27.708,
+      "durationS": 10.019,
+      "endS": 37.727,
+      "md5": "32480d67f21750f943e3a37984fd0934"
+    },
+    {
+      "i": 6,
+      "file": "line-06.wav",
+      "text": "把时间推到六月二十一日，北极转向太阳，极圈以内出现极昼。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461213.233
+        }
+      ],
+      "startS": 38.077,
+      "durationS": 7.221,
+      "endS": 45.298,
+      "md5": "3d2e1782ca4d6719d8fd22e22acf757c"
+    },
+    {
+      "i": 7,
+      "file": "line-07.wav",
+      "text": "同一时刻，南半球背离太阳，那里正是冬季。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 45.648,
+      "durationS": 5.317,
+      "endS": 50.965,
+      "md5": "d1b7a86da2d994cc633b8530bba8744d"
+    },
+    {
+      "i": 8,
+      "file": "line-08.wav",
+      "text": "如果距离才是原因，整个地球就会同时进入夏天。",
+      "emphasis": "misconception",
+      "highlights": [
+        {
+          "kind": "view",
+          "target": "full"
+        }
+      ],
+      "startS": 51.315,
+      "durationS": 5.108,
+      "endS": 56.423,
+      "md5": "783d02e660a1ab36c11596511fe632c2"
+    },
+    {
+      "i": 9,
+      "file": "line-09.wav",
+      "text": "再推到十二月二十二日，同一片极区沉入永夜，北半球是冬至。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461396.737
+        }
+      ],
+      "startS": 56.773,
+      "durationS": 6.978,
+      "endS": 63.751,
+      "md5": "2981d0d51c0df47d99004c15fe3c2fce"
+    },
+    {
+      "i": 10,
+      "file": "line-10.wav",
+      "text": "让时间连续走完一年，太阳直射点在南、北回归线之间往返一次。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "epoch",
+          "jd": 2461030.5
+        },
+        {
+          "kind": "speed",
+          "daysPerSec": 28
+        },
+        {
+          "kind": "play",
+          "on": true
+        }
+      ],
+      "startS": 64.101,
+      "durationS": 6.954,
+      "endS": 71.055,
+      "md5": "4d95627497651180201d460579d46578"
+    },
+    {
+      "i": 11,
+      "file": "line-11.wav",
+      "text": "所以季节不是地球走近太阳，而是它侧着身子绕太阳转。",
+      "emphasis": null,
+      "highlights": [],
+      "startS": 71.405,
+      "durationS": 5.677,
+      "endS": 77.082,
+      "md5": "05fd5ede9b40482f95fc0d9de51fd578"
+    },
+    {
+      "i": 12,
+      "file": "line-12.wav",
+      "text": "现在轮到你：拖动下面的时间轴，自己找一找你所在城市白昼最长的那一天。",
+      "emphasis": null,
+      "highlights": [
+        {
+          "kind": "play",
+          "on": false
+        },
+        {
+          "kind": "speed",
+          "daysPerSec": 1
+        },
+        {
+          "kind": "hint",
+          "target": "timeline"
+        }
+      ],
+      "startS": 77.432,
+      "durationS": 8.127,
+      "endS": 85.559,
+      "md5": "4465437cdcfef746de2b99bf07091731"
+    }
+  ]
+}
