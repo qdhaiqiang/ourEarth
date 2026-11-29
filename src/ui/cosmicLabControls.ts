@@ -6,12 +6,14 @@ import {
 } from '../science/cosmic.js';
 import { HR_STARS, type HrStar } from '../data/hrDiagram.js';
 import { EXO_SYSTEMS, type ExoSystem } from '../data/exoplanets.js';
+import { BLACK_HOLE_PRESETS, blackHoleMetrics } from '../science/phenomena.js';
 
 export interface CosmicLabHandlers {
   onOpen(): void;
   onClose(): void;
   onSelectStop(index: number): void;
   onToggleExpansion(on: boolean): void;
+  onToggleBlackHole?(on: boolean): void;
 }
 
 export interface CosmicLabControls {
@@ -231,6 +233,60 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
     renderExo(EXO_SYSTEMS[1]!); // 默认展示 TRAPPIST-1 七星系
   }
 
+  // 黑洞引力透镜与时间膨胀模拟器
+  const bhToggle = document.getElementById('cosmic-bh-toggle') as HTMLButtonElement | null;
+  const bhPresetsWrap = document.getElementById('cosmic-bh-presets');
+  const bhDistRange = document.getElementById('cosmic-bh-dist') as HTMLInputElement | null;
+  const bhDistVal = document.getElementById('cosmic-bh-dist-val');
+  const bhRsEl = document.getElementById('cosmic-bh-rs');
+  const bhTimeEl = document.getElementById('cosmic-bh-time');
+  const bhNoteEl = document.getElementById('cosmic-bh-note');
+  let bhActive = false;
+  let bhPreset = BLACK_HOLE_PRESETS[1]!;
+
+  function updateBlackHoleReadout() {
+    if (!bhDistRange || !bhDistVal || !bhRsEl || !bhTimeEl || !bhNoteEl) return;
+    const distRs = Number(bhDistRange.value);
+    const m = blackHoleMetrics(bhPreset.massSolar, distRs);
+    bhDistVal.textContent = `${distRs.toFixed(2)} r_s`;
+    bhRsEl.textContent = m.schwarzschildAu >= 0.05
+      ? `${m.schwarzschildAu.toFixed(1)} AU`
+      : `${Math.round(m.schwarzschildKm).toLocaleString('zh-CN')} km`;
+    bhTimeEl.textContent = `飞船 1h = 地球 ${m.timeDilationFactor.toFixed(2)}h`;
+    bhNoteEl.textContent = `${bhPreset.note}（光子球 1.5 r_s，越靠近视界时间流逝越慢）`;
+  }
+
+  if (bhPresetsWrap) {
+    bhPresetsWrap.replaceChildren();
+    for (const preset of BLACK_HOLE_PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chip${preset.id === bhPreset.id ? ' is-on' : ''}`;
+      btn.dataset.bhPreset = preset.id;
+      btn.setAttribute('aria-pressed', String(preset.id === bhPreset.id));
+      btn.textContent = preset.name.split('（')[0]!;
+      btn.addEventListener('click', () => {
+        bhPreset = preset;
+        for (const b of bhPresetsWrap.querySelectorAll<HTMLButtonElement>('[data-bh-preset]')) {
+          const on = b.dataset.bhPreset === preset.id;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+        updateBlackHoleReadout();
+      });
+      bhPresetsWrap.append(btn);
+    }
+    updateBlackHoleReadout();
+  }
+  bhDistRange?.addEventListener('input', updateBlackHoleReadout);
+  bhToggle?.addEventListener('click', () => {
+    bhActive = !bhActive;
+    bhToggle.classList.toggle('is-on', bhActive);
+    bhToggle.setAttribute('aria-pressed', String(bhActive));
+    bhToggle.textContent = bhActive ? '退出黑洞引力透镜视图' : '进入 3D 黑洞引力透镜视图';
+    handlers.onToggleBlackHole?.(bhActive);
+  });
+
   stopsWrap.replaceChildren();
   for (const stop of COSMIC_STOPS) {
     const btn = document.createElement('button');
@@ -275,6 +331,12 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
   hubbleRange.addEventListener('input', updateHubbleReadout);
 
   function syncStop(stop: CosmicStop) {
+    if (bhActive && bhToggle) {
+      bhActive = false;
+      bhToggle.classList.remove('is-on');
+      bhToggle.setAttribute('aria-pressed', 'false');
+      bhToggle.textContent = '进入 3D 黑洞引力透镜视图';
+    }
     currentStop = stop;
     scaleRange.value = String(stop.index);
     titleEl.textContent = `${stop.name} · ${stop.en}`;

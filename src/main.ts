@@ -12,6 +12,7 @@ import { GEO_CITIES } from './data/geography.js';
 import { BODY_INTERIORS } from './data/interiors.js';
 import { CELESTIAL_EVENTS, type CelestialEvent } from './data/events.js';
 import { earthMarsPhaseAngleDeg, findNextMarsWindow, hohmannTransferMetrics } from './science/transfer.js';
+import { gravityAssistMetrics } from './science/phenomena.js';
 import { REAL_EARTH_OBLIQUITY_DEG } from './render/earthFrame.js';
 import { createBoot } from './ui/boot.js';
 import { createHud } from './ui/hud.js';
@@ -238,6 +239,16 @@ const hud = createHud({
     }
     sfx.play('toggle');
   },
+  onFocusLightPulse() {
+    if (!selectedId || !atlas || selectedId === 'earth') return;
+    const m = atlas.fireLightPulse(selectedId);
+    const box = document.getElementById('focus-light-pulse-box');
+    if (m && box) {
+      box.hidden = false;
+      box.textContent = `光速脉冲已发射：实时距地球 ${Math.round(m.distanceKm).toLocaleString('zh-CN')} km · 单程光行时 ${m.oneWayLabel} · 双向遥控延迟 ${m.roundTripLabel}`;
+    }
+    sfx.play('view');
+  },
   onFocusSkyStar(hipId) {
     router.navigate(`/sky/?star=${encodeURIComponent(hipId)}`);
     sfx.play('view');
@@ -305,6 +316,11 @@ const earthLab = createEarthLabControls({
   onRouteClear() {
     atlas?.earthLab.clearRoute();
     sfx.play('click');
+  },
+  onImpact(latDeg, lonDeg, severity01) {
+    atlas?.earthLab.triggerImpact(latDeg, lonDeg, severity01);
+    atlas?.focusEarthLabTarget('observer');
+    sfx.play('view');
   },
 });
 
@@ -394,6 +410,15 @@ const cosmicLab = createCosmicLabControls({
   onToggleExpansion(on) {
     atlas?.cosmicLab.setExpansion(on);
     sfx.play('toggle');
+  },
+  onToggleBlackHole(on) {
+    atlas?.cosmicLab.setBlackHoleMode(on);
+    if (atlas && on) {
+      atlas.camera.position.set(0, 26, 98);
+      atlas.controls.target.set(0, 0, 0);
+      atlas.controls.update();
+    }
+    sfx.play('view');
   },
 });
 
@@ -1340,6 +1365,65 @@ function bindPointer(el: HTMLElement) {
       sfx.play('click');
     });
   }
+
+  // 木星引力弹弓（重力助推）面板绑定
+  const slingToggle = document.getElementById('slingshot-toggle') as HTMLButtonElement | null;
+  const slingPanel = document.getElementById('slingshot-panel');
+  const slingClose = document.getElementById('slingshot-close') as HTMLButtonElement | null;
+  const slingVinf = document.getElementById('sling-vinf') as HTMLInputElement | null;
+  const slingVinfVal = document.getElementById('sling-vinf-val');
+  const slingRp = document.getElementById('sling-rp') as HTMLInputElement | null;
+  const slingRpVal = document.getElementById('sling-rp-val');
+  const slingTurnEl = document.getElementById('sling-turn');
+  const slingDvEl = document.getElementById('sling-dv');
+  const slingExitEl = document.getElementById('sling-exit');
+  const slingEscapeEl = document.getElementById('sling-escape');
+  const slingLaunchBtn = document.getElementById('sling-launch-btn') as HTMLButtonElement | null;
+
+  function syncSlingshotReadout(launch3d = false) {
+    if (!slingVinf || !slingRp || !slingVinfVal || !slingRpVal || !slingTurnEl || !slingDvEl || !slingExitEl || !slingEscapeEl) return;
+    const vInf = Number(slingVinf.value);
+    const rp = Number(slingRp.value);
+    const m = gravityAssistMetrics(vInf, rp);
+    slingVinfVal.textContent = `${vInf.toFixed(1)} km/s`;
+    slingRpVal.textContent = `${rp.toFixed(1)} R_J`;
+    slingTurnEl.textContent = `${m.turnAngleDeg.toFixed(1)}°`;
+    slingDvEl.textContent = `+${m.deltaVKmS.toFixed(2)} km/s`;
+    slingExitEl.textContent = `${m.exitHelioSpeedKmS.toFixed(2)} km/s`;
+    slingEscapeEl.textContent = m.escapesSolarSystem
+      ? `突破太阳系逃逸（>${m.solarEscapeSpeedKmS.toFixed(1)} km/s）`
+      : `仍受太阳引力束缚（<${m.solarEscapeSpeedKmS.toFixed(1)} km/s）`;
+    if (launch3d) atlas?.launchSlingshot(vInf, rp);
+  }
+
+  function setSlingshotOpen(open: boolean) {
+    if (!slingPanel || !slingToggle) return;
+    slingPanel.hidden = !open;
+    slingToggle.classList.toggle('is-on', open);
+    slingToggle.setAttribute('aria-pressed', String(open));
+    atlas?.setSlingshotVisible(open);
+    if (open) {
+      if (activeRoute.name !== 'home') router.navigate('/', { replace: true });
+      selectBody('jupiter');
+      syncSlingshotReadout(true);
+    }
+  }
+
+  slingToggle?.addEventListener('click', () => {
+    setSlingshotOpen(Boolean(slingPanel?.hidden));
+    sfx.play('toggle');
+  });
+  slingClose?.addEventListener('click', () => {
+    setSlingshotOpen(false);
+    sfx.play('click');
+  });
+  slingVinf?.addEventListener('input', () => syncSlingshotReadout(true));
+  slingRp?.addEventListener('input', () => syncSlingshotReadout(true));
+  slingLaunchBtn?.addEventListener('click', () => {
+    selectBody('jupiter');
+    syncSlingshotReadout(true);
+    sfx.play('view');
+  });
 
   window.addEventListener('keydown', (ev) => {
     if (ev.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;

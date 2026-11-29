@@ -1694,3 +1694,16 @@ body:has(.knowledge-atlas:not([hidden])) .hud { visibility: hidden; }
   white-space: nowrap;
   flex: none;
 }
+
+/* ---------- 光速脉冲读数条 ---------- */
+.focus-light-pulse {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(90, 209, 192, 0.12);
+  border: 1px solid rgba(90, 209, 192, 0.36);
+  color: #dffaf6;
+  font-size: 11px;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+}

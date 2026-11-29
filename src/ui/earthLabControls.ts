@@ -1,6 +1,7 @@
 import { GEO_CITIES, GEO_LANDMARKS } from '../data/geography.js';
 import { stampFromJd } from '../science/time.js';
 import { greatCircleRoute } from '../science/geography.js';
+import { asteroidImpactMetrics, IMPACT_PRESETS } from '../science/phenomena.js';
 import {
   formatHour,
   type ObserverSolarGeometry,
@@ -22,6 +23,7 @@ export interface EarthLabHandlers {
   onFocusSubsolar(): void;
   onRoute(fromLat: number, fromLon: number, toLat: number, toLon: number): void;
   onRouteClear(): void;
+  onImpact?(latDeg: number, lonDeg: number, severity01: number): void;
 }
 
 export interface EarthLabControls {
@@ -225,6 +227,68 @@ export function createEarthLabControls(handlers: EarthLabHandlers): EarthLabCont
       handlers.onLayer(layerButton.dataset.labLayer as EarthLabLayer, on);
     });
   }
+
+  // 小行星撞击地球物理模拟器
+  const impPresetsWrap = document.getElementById('lab-impact-presets');
+  const impDiaRange = document.getElementById('lab-impact-dia') as HTMLInputElement | null;
+  const impDiaVal = document.getElementById('lab-impact-dia-val');
+  const impSpeedRange = document.getElementById('lab-impact-speed') as HTMLInputElement | null;
+  const impSpeedVal = document.getElementById('lab-impact-speed-val');
+  const impFireBtn = document.getElementById('lab-impact-fire') as HTMLButtonElement | null;
+  const impEnergyEl = document.getElementById('lab-impact-energy');
+  const impCraterEl = document.getElementById('lab-impact-crater');
+  const impQuakeEl = document.getElementById('lab-impact-quake');
+  const impSeverityEl = document.getElementById('lab-impact-severity');
+  let impDensity = 3000;
+
+  function currentImpactDiaM() {
+    return Math.round(Math.pow(10, Number(impDiaRange?.value ?? 1.7)));
+  }
+  function updateImpactReadout() {
+    if (!impDiaVal || !impSpeedVal || !impEnergyEl || !impCraterEl || !impQuakeEl || !impSeverityEl) return;
+    const dia = currentImpactDiaM();
+    const spd = Number(impSpeedRange?.value ?? 20);
+    const m = asteroidImpactMetrics(dia, spd, impDensity);
+    impDiaVal.textContent = dia >= 1000 ? `${(dia / 1000).toFixed(1)} km` : `${dia} m`;
+    impSpeedVal.textContent = `${spd} km/s`;
+    impEnergyEl.textContent = m.megatonsTnt >= 1000
+      ? `${(m.megatonsTnt / 1000).toFixed(1)} Gt TNT`
+      : `${m.megatonsTnt < 1 ? m.megatonsTnt.toFixed(2) : Math.round(m.megatonsTnt).toLocaleString('zh-CN')} Mt TNT`;
+    impCraterEl.textContent = m.craterDiameterKm >= 1
+      ? `${m.craterDiameterKm.toFixed(1)} km`
+      : `${Math.round(m.craterDiameterKm * 1000)} m`;
+    impQuakeEl.textContent = `Mw ${m.seismicMagnitude.toFixed(1)}`;
+    impSeverityEl.textContent = m.severity;
+  }
+
+  if (impPresetsWrap && impDiaRange && impSpeedRange) {
+    impPresetsWrap.replaceChildren();
+    for (const p of IMPACT_PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.impactPreset = p.id;
+      btn.textContent = p.name;
+      btn.title = p.note;
+      btn.addEventListener('click', () => {
+        impDiaRange.value = String(Math.log10(p.diameterM));
+        impSpeedRange.value = String(p.speedKmS);
+        impDensity = p.densityKgM3;
+        updateImpactReadout();
+      });
+      impPresetsWrap.append(btn);
+    }
+    updateImpactReadout();
+  }
+  impDiaRange?.addEventListener('input', updateImpactReadout);
+  impSpeedRange?.addEventListener('input', updateImpactReadout);
+  impFireBtn?.addEventListener('click', () => {
+    const dia = currentImpactDiaM();
+    const spd = Number(impSpeedRange?.value ?? 20);
+    const m = asteroidImpactMetrics(dia, spd, impDensity);
+    const severity01 = Math.max(0.22, Math.min(1, Math.log10(Math.max(1, m.megatonsTnt + 1)) / 8));
+    handlers.onImpact?.(obsLat, obsLon, severity01);
+  });
 
   return {
     open: () => setOpen(true),

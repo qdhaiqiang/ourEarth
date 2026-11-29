@@ -48,6 +48,7 @@ export interface EarthLab {
   setLayer(layer: EarthLabLayer, on: boolean): void;
   setRoute(lat1: number, lon1: number, lat2: number, lon2: number): void;
   clearRoute(): void;
+  triggerImpact(latDeg: number, lonDeg: number, severity01: number): void;
   update(jd: number): ObserverSolarGeometry;
   pickSurface(raycaster: THREE.Raycaster): EarthSurfacePick | null;
   observerDirectionScene(): THREE.Vector3;
@@ -272,6 +273,42 @@ export function createEarthLab(
   observer.add(observerStem, observerDot);
   earth.mesh.add(observer);
 
+  // 小行星撞击 3D 闪光与全球扩散冲击波环（挂在地球自转网格上，随地表固定位置扩散）
+  const impactGroup = new THREE.Group();
+  impactGroup.name = 'earth-lab:impact';
+  impactGroup.visible = false;
+  earth.mesh.add(impactGroup);
+
+  const flashMat = new THREE.MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const flashSphere = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.16, 18, 12), flashMat);
+  impactGroup.add(flashSphere);
+
+  const shockRings: Array<{ line: THREE.LineLoop; mat: THREE.LineBasicMaterial; delay: number }> = [];
+  for (let w = 0; w < 3; w++) {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+    }
+    const mat = new THREE.LineBasicMaterial({
+      color: w === 0 ? 0xff9b54 : w === 1 ? 0xf2b33d : 0x5ad1c0,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), mat);
+    impactGroup.add(line);
+    shockRings.push({ line, mat, delay: w * 0.45 });
+  }
+  let impactState: { startMs: number; normal: THREE.Vector3; severity: number } | null = null;
+
   let observerLat = 31.23;
   let observerLon = 121.47;
   let continentsOn = true;
@@ -363,6 +400,17 @@ export function createEarthLab(
     clearRoute() {
       geoOverlay.clearRoute();
     },
+    triggerImpact(latDeg, lonDeg, severity01) {
+      const normal = latLonToLocal(latDeg, lonDeg).normalize();
+      impactState = {
+        startMs: performance.now(),
+        normal,
+        severity: Math.max(0.2, Math.min(1, severity01)),
+      };
+      impactGroup.visible = true;
+      impactGroup.quaternion.setFromUnitVectors(UP, normal);
+      flashSphere.position.set(0, radius * 1.015, 0);
+    },
     update(jd) {
       const sunDirection = earthSunDirectionScene(jd);
       orientDiscToDirection(terminator, sunDirection);
@@ -392,6 +440,33 @@ export function createEarthLab(
         .normalize();
       geoOverlay.updateSunLocal(sunLocal);
       geoOverlay.updateTime(performance.now() * 0.001);
+
+      if (impactState && impactGroup.visible) {
+        const elapsed = (performance.now() - impactState.startMs) * 0.001;
+        const maxAngle = (0.32 + 1.55 * impactState.severity); // 弧度：高能撞击可扩散至半个地球以上
+        const flashT = Math.max(0, 1 - elapsed / 1.4);
+        flashMat.opacity = flashT * flashT * 0.95;
+        flashSphere.scale.setScalar(0.4 + (1 - flashT) * (1.2 + impactState.severity * 1.8));
+        let anyAlive = flashT > 0.01;
+        for (const ring of shockRings) {
+          const rt = (elapsed - ring.delay) / 3.8;
+          if (rt > 0 && rt < 1) {
+            anyAlive = true;
+            const ang = rt * maxAngle;
+            const ringR = Math.sin(ang) * radius * 1.014;
+            const y = Math.cos(ang) * radius * 1.014;
+            ring.line.position.set(0, y, 0);
+            ring.line.scale.set(ringR, 1, ringR);
+            ring.mat.opacity = (1 - rt) * 0.9;
+          } else {
+            ring.mat.opacity = 0;
+          }
+        }
+        if (!anyAlive) {
+          impactGroup.visible = false;
+          impactState = null;
+        }
+      }
 
       return observerSolarGeometry(
         observerLat,
@@ -447,6 +522,14 @@ export function createEarthLab(
       root.removeFromParent();
       grid.removeFromParent();
       observer.removeFromParent();
+      impactGroup.removeFromParent();
+      impactGroup.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Line) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) material.dispose();
+        }
+      });
       root.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points) {
           object.geometry.dispose();

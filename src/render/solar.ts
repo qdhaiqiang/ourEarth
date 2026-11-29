@@ -41,6 +41,8 @@ import { createHalleyComet } from './comet.js';
 import { createTransferLayer } from './transfer.js';
 import { createMajorMoonSystem } from './moons.js';
 import { createLagrangeLayer } from './lagrange.js';
+import { createSolarEffects, type LightPulseState } from './solarEffects.js';
+import type { LightPulseMetrics } from '../science/phenomena.js';
 import type { BodyInterior } from '../data/interiors.js';
 import type { ObserverSolarGeometry } from '../science/solarGeometry.js';
 import type { MoonSunGeometry } from '../science/lunar.js';
@@ -123,6 +125,11 @@ export interface Atlas {
   setTransferVisible(on: boolean): void;
   launchMarsTransfer(launchJd: number): void;
   transferProgress(): { progress: number; daysElapsed: number; totalDays: number } | null;
+  fireLightPulse(bodyId: string): LightPulseMetrics | null;
+  clearLightPulse(): void;
+  lightPulseState(): LightPulseState | null;
+  setSlingshotVisible(on: boolean): void;
+  launchSlingshot(vInfKmS: number, periapsisRj: number): void;
   captureFrame(): string;
   setLayer(key: keyof SolarLayers, on: boolean): void;
   setView(view: ViewKey): void;
@@ -674,6 +681,9 @@ export async function createAtlas(
   const cometLayer = createHalleyComet(scene);
   const lagrangeLayer = createLagrangeLayer(scene);
   const transferLayer = createTransferLayer(scene);
+  const solarEffects = createSolarEffects(scene);
+  let activePulseTargetId: string | null = null;
+  let lastLightPulseState: LightPulseState | null = null;
   const jupEntry = bodies.find((b) => b.body.id === 'jupiter');
   const satEntry = bodies.find((b) => b.body.id === 'saturn');
   const majorMoons = createMajorMoonSystem({
@@ -872,7 +882,11 @@ export async function createAtlas(
       cometLayer.setVisible(!on && layers.comet && view !== 'compare');
       lagrangeLayer.setVisible(!on && layers.lagrange && view !== 'compare');
       majorMoons.setVisible(!on && view !== 'compare');
-      if (on) transferLayer.setActive(false);
+      if (on) {
+        transferLayer.setActive(false);
+        solarEffects.clearLightPulse();
+        solarEffects.setSlingshotVisible(false);
+      }
       if (belts) {
         belts.setLayer('belts', !on && layers.belts && view !== 'compare');
         belts.setLayer('kuiper', !on && layers.kuiper && view !== 'compare');
@@ -909,7 +923,7 @@ export async function createAtlas(
     update(dtSec, jd) {
       controls.update();
       if (cosmicMode) {
-        cosmicLab.update(dtSec);
+        cosmicLab.update(dtSec, camera);
         starfield.fit(camera.far);
         return;
       }
@@ -925,6 +939,9 @@ export async function createAtlas(
       lagrangeLayer.update(earth.group.position);
       majorMoons.update(jd, camera.position);
       lastTransferProgress = transferLayer.update(jd);
+      const pulseTarget = activePulseTargetId ? bodies.find((b) => b.body.id === activePulseTargetId) : null;
+      const jup = bodies.find((b) => b.body.id === 'jupiter')!;
+      lastLightPulseState = solarEffects.update(dtSec, earth.group.position, pulseTarget ? pulseTarget.group.position : null, jup.group.position);
       starfield.fit(camera.far);
       const { near, far } = clipForDistance(camera.position.length());
       if (Math.abs(camera.near - near) / near > 0.4 || Math.abs(camera.far - far) / far > 0.4) {
@@ -1102,6 +1119,35 @@ export async function createAtlas(
       return lastTransferProgress;
     },
 
+    fireLightPulse(bodyId) {
+      const target = bodies.find((b) => b.body.id === bodyId);
+      if (!target || bodyId === 'earth') return null;
+      activePulseTargetId = bodyId;
+      // 真实地心距（AU）：月球 0.00257 AU，其余天体取实时 3D 日心矢量差
+      const distAu = bodyId === 'moon'
+        ? 0.0025695
+        : earth.positionAU.distanceTo(target.positionAU);
+      return solarEffects.fireLightPulse(bodyId, target.body.zh, Math.max(0.0025, distAu));
+    },
+
+    clearLightPulse() {
+      activePulseTargetId = null;
+      lastLightPulseState = null;
+      solarEffects.clearLightPulse();
+    },
+
+    lightPulseState() {
+      return lastLightPulseState;
+    },
+
+    setSlingshotVisible(on) {
+      solarEffects.setSlingshotVisible(on && !cosmicMode && view !== 'compare');
+    },
+
+    launchSlingshot(vInfKmS, periapsisRj) {
+      solarEffects.launchSlingshot(vInfKmS, periapsisRj);
+    },
+
     captureFrame() {
       renderer.render(scene, camera);
       return renderer.domElement.toDataURL('image/png');
@@ -1194,6 +1240,7 @@ export async function createAtlas(
       majorMoons.dispose();
       transferLayer.dispose();
       lagrangeLayer.dispose();
+      solarEffects.dispose();
       cutaway.dispose();
       cosmicLab.dispose();
       geoOverlay.dispose();

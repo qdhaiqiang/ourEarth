@@ -198,8 +198,10 @@
   <div class="focus-meta" id="focus-meta"></div>
   <div class="focus-interior" id="focus-interior" hidden></div>
   <div class="focus-gravity" id="focus-gravity-box" hidden></div>
+  <div class="focus-light-pulse" id="focus-light-pulse-box" hidden></div>
   <div class="focus-actions">
     <button class="ghost" id="focus-sky-star" hidden>在 2D 星图查看</button>
+    <button class="ghost" id="focus-light-pulse" hidden>光速脉冲</button>
     <button class="ghost" id="focus-gravity" hidden aria-pressed="false">重力对比</button>
     <button class="ghost" id="focus-cutaway" hidden aria-pressed="false">内部剖面</button>
     <button class="ghost" id="focus-narrate" hidden>听这个</button>
@@ -300,6 +302,24 @@
         <div><span>初始航向</span><b id="lab-route-bearing">—</b></div>
         <div><span>太阳时差</span><b id="lab-route-tz">—</b></div>
       </div>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>小行星撞击模拟</span><b>3D 全球冲击波</b></div>
+    <div class="lab-cities" id="lab-impact-presets" role="group" aria-label="历史小行星撞击预设"></div>
+    <div class="lab-label" style="margin-top:8px"><span>小行星直径</span><b id="lab-impact-dia-val">50 m</b></div>
+    <input class="lab-time" id="lab-impact-dia" type="range" min="1" max="4.15" step="0.05" value="1.7" aria-label="小行星直径（对数）" />
+    <div class="lab-label" style="margin-top:6px"><span>撞击速度</span><b id="lab-impact-speed-val">20 km/s</b></div>
+    <input class="lab-time" id="lab-impact-speed" type="range" min="12" max="72" step="1" value="20" aria-label="小行星撞击速度" />
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>释放当量</span><b id="lab-impact-energy">—</b></div>
+      <div><span>陨石坑径</span><b id="lab-impact-crater">—</b></div>
+      <div><span>等效震级</span><b id="lab-impact-quake">—</b></div>
+      <div><span>灾害等级</span><b id="lab-impact-severity">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="lab-impact-fire">撞击当前观察点</button>
     </div>
   </section>
 
@@ -516,6 +536,21 @@
     <p class="lab-note cosmic-hr-info" id="cosmic-exo-info">—</p>
   </section>
 
+  <section class="lab-section">
+    <div class="lab-label"><span>黑洞引力透镜与时间膨胀</span><b>GLSL 吸积盘</b></div>
+    <div class="lab-cities" id="cosmic-bh-presets" role="group" aria-label="黑洞质量预设"></div>
+    <div class="lab-label" style="margin-top:8px"><span>飞船距视界距离</span><b id="cosmic-bh-dist-val">1.50 r_s</b></div>
+    <input class="lab-time" id="cosmic-bh-dist" type="range" min="1.02" max="10" step="0.02" value="1.5" aria-label="飞船距黑洞事件视界距离" />
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>史瓦西半径</span><b id="cosmic-bh-rs">—</b></div>
+      <div><span>引力时间膨胀</span><b id="cosmic-bh-time">—</b></div>
+    </div>
+    <div style="margin-top:8px">
+      <button class="cta" type="button" id="cosmic-bh-toggle" aria-pressed="false">进入 3D 黑洞引力透镜视图</button>
+    </div>
+    <p class="lab-note" id="cosmic-bh-note"></p>
+  </section>
+
   <p class="lab-note" id="cosmic-model-note"></p>
 </aside>
 
@@ -568,8 +603,31 @@
     <button class="chip" data-layer="comet" aria-pressed="false">哈雷彗星</button>
     <button class="chip" data-layer="lagrange" aria-pressed="false">拉格朗日点</button>
     <button class="chip" id="transfer-toggle" aria-pressed="false">地火发射</button>
+    <button class="chip" id="slingshot-toggle" aria-pressed="false">引力弹弓</button>
   </div>
 </div>
+
+<!-- 木星引力弹弓（重力助推）实验室面板 -->
+<aside class="transfer-panel" id="slingshot-panel" hidden aria-label="木星引力弹弓重力助推">
+  <div class="lab-head">
+    <div><span class="k">GRAVITY ASSIST</span><strong>木星引力弹弓</strong></div>
+    <button class="ghost" id="slingshot-close" type="button" aria-label="关闭引力弹弓面板">×</button>
+  </div>
+  <div class="lab-label" style="margin-top:6px"><span>入轨相对速度 v∞</span><b id="sling-vinf-val">8.5 km/s</b></div>
+  <input class="lab-time" id="sling-vinf" type="range" min="4" max="14" step="0.5" value="8.5" aria-label="入轨相对速度" />
+  <div class="lab-label" style="margin-top:6px"><span>近木点距离</span><b id="sling-rp-val">5.0 R_J</b></div>
+  <input class="lab-time" id="sling-rp" type="range" min="2" max="25" step="0.5" value="5" aria-label="近木点距离" />
+  <div class="lab-readouts" style="margin-top:8px">
+    <div><span>引力偏转角</span><b id="sling-turn">—</b></div>
+    <div><span>速度增量 Δv</span><b id="sling-dv">—</b></div>
+    <div><span>飞出日心速度</span><b id="sling-exit">—</b></div>
+    <div><span>太阳系逃逸</span><b id="sling-escape">—</b></div>
+  </div>
+  <div class="lab-actions" style="margin-top:10px">
+    <button class="cta" type="button" id="sling-launch-btn">重放木星弹弓飞掠</button>
+  </div>
+  <p class="lab-note" style="margin-top:6px">旅行者号正是借助木星 13.07 km/s 的公转动能“偷取”加速度，免燃料突破太阳系逃逸速度。</p>
+</aside>
 
 <!-- 地火霍曼转移发射窗口模拟器 -->
 <aside class="transfer-panel" id="transfer-panel" hidden aria-label="地火霍曼转移发射窗口">

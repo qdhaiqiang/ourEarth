@@ -20,6 +20,7 @@ import {
   type CosmicStopId,
 } from '../science/cosmic.js';
 import { dotSprite, mulberry32 } from './textures.js';
+import { createBlackHoleRig } from './blackHole.js';
 
 export interface CosmicLabState {
   stopIndex: number;
@@ -32,8 +33,9 @@ export interface CosmicLab {
   setVisible(on: boolean): void;
   setStop(idOrIndex: CosmicStopId | number): CosmicStop;
   setExpansion(on: boolean): void;
+  setBlackHoleMode(on: boolean): void;
   currentStop(): CosmicStop;
-  update(dtSec: number): void;
+  update(dtSec: number, camera?: THREE.Camera): void;
   dispose(): void;
 }
 
@@ -391,16 +393,31 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
 
   applyStop(currentIndex);
 
+  const blackHoleRig = createBlackHoleRig();
+  group.add(blackHoleRig.group);
+  let blackHoleOn = false;
+
   return {
     group,
     setVisible(on) {
       group.visible = on;
     },
     setStop(idOrIndex) {
+      if (blackHoleOn) {
+        blackHoleOn = false;
+        blackHoleRig.setVisible(false);
+      }
       const idx = typeof idOrIndex === 'number'
         ? idOrIndex
         : COSMIC_STOPS.findIndex((s) => s.id === idOrIndex);
       return applyStop(idx >= 0 ? idx : 0);
+    },
+    setBlackHoleMode(on) {
+      blackHoleOn = on;
+      blackHoleRig.setVisible(on);
+      stageGroups.forEach((g, i) => {
+        g.visible = !on && i === currentIndex;
+      });
     },
     setExpansion(on) {
       expansionOn = on;
@@ -414,8 +431,12 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
     currentStop() {
       return COSMIC_STOPS[currentIndex]!;
     },
-    update(dtSec) {
+    update(dtSec, camera) {
       if (!group.visible) return;
+      if (blackHoleOn) {
+        if (camera) blackHoleRig.update(dtSec, camera);
+        return;
+      }
       const active = stageGroups[currentIndex];
       if (active) active.rotation.y += dtSec * (currentIndex === 3 ? 0.045 : 0.025);
 
@@ -431,6 +452,7 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
       }
     },
     dispose() {
+      blackHoleRig.dispose();
       group.removeFromParent();
       group.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {

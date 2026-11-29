@@ -32,6 +32,7 @@ export interface HudHandlers {
   onFocusFollow(): void;
   onFocusNarrate(): void;
   onFocusCutaway(): void;
+  onFocusLightPulse?(): void;
   onFocusSkyStar(hipId: string): void;
   onFocusClose(): void;
 }
@@ -80,6 +81,8 @@ export function createHud(h: HudHandlers): Hud {
   const cutawayFocus = document.getElementById('focus-cutaway') as HTMLButtonElement;
   const gravityFocus = document.getElementById('focus-gravity') as HTMLButtonElement | null;
   const gravityBox = document.getElementById('focus-gravity-box');
+  const lightPulseFocus = document.getElementById('focus-light-pulse') as HTMLButtonElement | null;
+  const lightPulseBox = document.getElementById('focus-light-pulse-box');
   const skyStarFocus = document.getElementById('focus-sky-star') as HTMLButtonElement | null;
   const interiorLegend = document.getElementById('focus-interior')!;
   const closeFocus = document.getElementById('focus-close')!;
@@ -192,6 +195,9 @@ export function createHud(h: HudHandlers): Hud {
   skyStarFocus?.addEventListener('click', () => {
     if (activeStarHip) h.onFocusSkyStar(activeStarHip);
   });
+  lightPulseFocus?.addEventListener('click', () => {
+    h.onFocusLightPulse?.();
+  });
   closeFocus.addEventListener('click', () => h.onFocusClose());
 
   for (const btn of viewBtns) {
@@ -255,6 +261,8 @@ export function createHud(h: HudHandlers): Hud {
       activeBodyId = b.body.id;
       closeGravityBox();
       if (gravityFocus) gravityFocus.hidden = !BODY_GRAVITY[b.body.id];
+      if (lightPulseFocus) lightPulseFocus.hidden = b.body.id === 'earth';
+      if (lightPulseBox) lightPulseBox.hidden = true;
       if (skyStarFocus) skyStarFocus.hidden = true;
       followFocus.hidden = false;
       focus.hidden = false;
@@ -293,6 +301,8 @@ export function createHud(h: HudHandlers): Hud {
       activeBodyId = null;
       closeGravityBox();
       if (gravityFocus) gravityFocus.hidden = true;
+      if (lightPulseFocus) lightPulseFocus.hidden = true;
+      if (lightPulseBox) lightPulseBox.hidden = true;
       focus.hidden = false;
       focusName.textContent = star.name === star.originalName ? star.name : `${star.name} · ${star.originalName}`;
       focusMeta.innerHTML = '';
@@ -323,6 +333,8 @@ export function createHud(h: HudHandlers): Hud {
       activeBodyId = null;
       closeGravityBox();
       if (gravityFocus) gravityFocus.hidden = true;
+      if (lightPulseFocus) lightPulseFocus.hidden = true;
+      if (lightPulseBox) lightPulseBox.hidden = true;
       if (skyStarFocus) skyStarFocus.hidden = true;
       focus.hidden = true;
     },
