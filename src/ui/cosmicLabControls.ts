@@ -21,6 +21,7 @@ export interface CosmicLabHandlers {
   onClose(): void;
   onSelectStop(index: number): void;
   onToggleExpansion(on: boolean): void;
+  onToggleCmb?(on: boolean): void;
   onToggleBlackHole?(on: boolean): void;
   onShowcaseMode?(mode: CosmicShowcaseMode): void;
   onPulsarParams?(periodMs: number, obliquityDeg: number): void;
@@ -478,6 +479,15 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
     expandBtn.classList.toggle('is-on', expansionOn);
     expandBtn.textContent = expansionOn ? '宇宙膨胀示意：开' : '宇宙膨胀示意：关';
     handlers.onToggleExpansion(expansionOn);
+  });
+  const cmbBtn = document.getElementById('cosmic-cmb-btn') as HTMLButtonElement | null;
+  let cmbOn = false;
+  cmbBtn?.addEventListener('click', () => {
+    cmbOn = !cmbOn;
+    cmbBtn.setAttribute('aria-pressed', String(cmbOn));
+    cmbBtn.classList.toggle('is-on', cmbOn);
+    cmbBtn.textContent = cmbOn ? 'CMB 微波背景（2.725K）：开' : 'CMB 微波背景（2.725K）：关';
+    handlers.onToggleCmb?.(cmbOn);
   });
   hubbleRange.addEventListener('input', updateHubbleReadout);
 

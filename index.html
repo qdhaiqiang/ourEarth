@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>我们的地球 · 宇宙图集</title>
 <meta name="description" content="一件全屏运行的宇宙 + 星体 + 地理交互仪器：实时太阳系、地球地理与昼夜、月相与食、人造卫星轨道、真实星空与宇宙尺度阶梯。" />
@@ -590,8 +591,9 @@
 
   <section class="lab-section">
     <p class="cosmic-summary" id="cosmic-summary"></p>
-    <div style="margin-top:10px">
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
       <button class="ghost" id="cosmic-expand-btn" aria-pressed="false" disabled>宇宙膨胀示意：关</button>
+      <button class="ghost" id="cosmic-cmb-btn" type="button" aria-pressed="false">CMB 微波背景（2.725K）：关</button>
     </div>
   </section>
 

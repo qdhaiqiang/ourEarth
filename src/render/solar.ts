@@ -43,7 +43,7 @@ import { createMajorMoonSystem } from './moons.js';
 import { createLagrangeLayer } from './lagrange.js';
 import { createSolarEffects, type LightPulseState } from './solarEffects.js';
 import { createFlightController, type FlightTelemetry } from './flightMode.js';
-import { createNBodySystem, injectRogueStar, stepNBody, type NBodySystem } from '../science/nbody.js';
+import { createScienceWorkerClient } from '../science/workerClient.js';
 import type { LightPulseMetrics } from '../science/phenomena.js';
 import type { BodyInterior } from '../data/interiors.js';
 import type { ObserverSolarGeometry } from '../science/solarGeometry.js';
@@ -695,8 +695,8 @@ export async function createAtlas(
   const solarEffects = createSolarEffects(scene);
   const flight = createFlightController(scene);
   let lastFlightTelemetry: FlightTelemetry | null = null;
-  let nbodySys: NBodySystem | null = null;
-  let nbodyEscaped = 0;
+  const scienceWorker = createScienceWorkerClient();
+  let nbodyActive = false;
   const rogueMesh = new THREE.Mesh(
     new THREE.SphereGeometry(2.8, 24, 18),
     new THREE.MeshBasicMaterial({ color: 0xff6b57 }),
@@ -949,23 +949,29 @@ export async function createAtlas(
         starfield.fit(camera.far);
         return;
       }
-      if (nbodySys) {
-        const res = stepNBody(nbodySys, Math.max(0.5, dtSec * 36));
-        nbodyEscaped = res.escapedCount;
-        for (const p of nbodySys.particles) {
-          const rAu = Math.hypot(p.x, p.y, p.z);
-          const scale = rAu > 1e-4 ? auToUnits(rAu) / rAu : 0;
-          const sx = p.x * scale;
-          const sy = p.z * scale;
-          const sz = -p.y * scale;
-          if (p.id === 'rogue') {
-            rogueMesh.visible = true;
-            rogueMesh.position.set(sx, sy, sz);
-          } else {
-            const entry = bodies.find((b) => b.body.id === p.id);
-            if (entry) {
-              entry.group.position.set(sx, sy, sz);
-              entry.positionAU.set(p.x, p.y, p.z);
+      if (nbodyActive) {
+        scienceWorker.stepNBody(Math.max(0.5, dtSec * 36));
+        const snap = scienceWorker.latestSnapshot();
+        if (snap) {
+          for (let i = 0; i < snap.ids.length; i++) {
+            const id = snap.ids[i]!;
+            const px = snap.positions[i * 3]!;
+            const py = snap.positions[i * 3 + 1]!;
+            const pz = snap.positions[i * 3 + 2]!;
+            const rAu = Math.hypot(px, py, pz);
+            const scale = rAu > 1e-4 ? auToUnits(rAu) / rAu : 0;
+            const sx = px * scale;
+            const sy = pz * scale;
+            const sz = -py * scale;
+            if (id === 'rogue') {
+              rogueMesh.visible = true;
+              rogueMesh.position.set(sx, sy, sz);
+            } else {
+              const entry = bodies.find((b) => b.body.id === id);
+              if (entry) {
+                entry.group.position.set(sx, sy, sz);
+                entry.positionAU.set(px, py, pz);
+              }
             }
           }
         }
@@ -1219,46 +1225,45 @@ export async function createAtlas(
     },
 
     setNBodyMode(on) {
+      nbodyActive = on;
       if (on) {
         const seeds = bodies
           .filter((b) => b.body.id !== 'moon' && b.body.id !== 'ceres')
           .map((b) => ({ id: b.body.id, name: b.body.zh, x: b.positionAU.x, y: b.positionAU.y, z: b.positionAU.z }));
-        nbodySys = createNBodySystem(seeds);
-        nbodyEscaped = 0;
+        scienceWorker.initNBody(seeds);
         rogueMesh.visible = false;
       } else {
-        nbodySys = null;
-        nbodyEscaped = 0;
+        scienceWorker.stop();
         rogueMesh.visible = false;
         solvePositions(lastSolveJd || opts.jd0);
       }
     },
 
     setNBodySunMass(scale) {
-      if (nbodySys) nbodySys.sunMassScale = Math.max(0.2, Math.min(3.0, scale));
+      if (nbodyActive) scienceWorker.setSunMass(scale);
     },
 
     injectNBodyRogue() {
-      if (nbodySys) injectRogueStar(nbodySys, 1.5);
+      if (nbodyActive) scienceWorker.injectRogue(1.5);
     },
 
     resetNBody() {
-      if (!nbodySys) return;
+      if (!nbodyActive) return;
       solvePositions(lastSolveJd || opts.jd0);
       const seeds = bodies
         .filter((b) => b.body.id !== 'moon' && b.body.id !== 'ceres')
         .map((b) => ({ id: b.body.id, name: b.body.zh, x: b.positionAU.x, y: b.positionAU.y, z: b.positionAU.z }));
-      nbodySys = createNBodySystem(seeds);
-      nbodyEscaped = 0;
+      scienceWorker.initNBody(seeds);
       rogueMesh.visible = false;
     },
 
     nBodyStats() {
-      if (!nbodySys) return null;
+      if (!nbodyActive) return null;
+      const snap = scienceWorker.latestSnapshot();
       return {
-        elapsedDays: nbodySys.elapsedDays,
-        escapedCount: nbodyEscaped,
-        sunMassScale: nbodySys.sunMassScale,
+        elapsedDays: snap?.elapsedDays ?? 0,
+        escapedCount: snap?.escapedCount ?? 0,
+        sunMassScale: snap?.sunMassScale ?? 1,
       };
     },
 
@@ -1361,6 +1366,7 @@ export async function createAtlas(
       lagrangeLayer.dispose();
       solarEffects.dispose();
       flight.dispose();
+      scienceWorker.dispose();
       rogueMesh.removeFromParent();
       rogueMesh.geometry.dispose();
       (rogueMesh.material as THREE.Material).dispose();

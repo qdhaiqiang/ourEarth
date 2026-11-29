@@ -430,6 +430,10 @@ const cosmicLab = createCosmicLabControls({
     atlas?.cosmicLab.setExpansion(on);
     sfx.play('toggle');
   },
+  onToggleCmb(on) {
+    atlas?.cosmicLab.setCmbVisible(on);
+    sfx.play('toggle');
+  },
   onToggleBlackHole(on) {
     atlas?.cosmicLab.setBlackHoleMode(on);
     if (atlas && on) {

@@ -36,6 +36,7 @@ export interface CosmicLab {
   setVisible(on: boolean): void;
   setStop(idOrIndex: CosmicStopId | number): CosmicStop;
   setExpansion(on: boolean): void;
+  setCmbVisible(on: boolean): void;
   setBlackHoleMode(on: boolean): void;
   setShowcaseMode(mode: CosmicShowcaseMode): void;
   resetMerger(): void;
@@ -405,6 +406,53 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
   const pulsarRig = createPulsarRig();
   const evolutionRig = createEvolutionRig();
   group.add(blackHoleRig.group, mergerRig.group, pulsarRig.group, evolutionRig.group);
+
+  // P4-03：宇宙微波背景（CMB 2.725 K ΔT/T ~ 10⁻⁵ 全天声学涨落球壳，M0 程序化示意）
+  const cmbCanvas = document.createElement('canvas');
+  cmbCanvas.width = 512;
+  cmbCanvas.height = 256;
+  const cctx = cmbCanvas.getContext('2d')!;
+  const img = cctx.createImageData(512, 256);
+  for (let y = 0; y < 256; y++) {
+    const theta = (y / 256) * Math.PI;
+    for (let x = 0; x < 512; x++) {
+      const phi = (x / 512) * Math.PI * 2;
+      // 多阶球谐波叠加模拟 CMB 1° 声学峰温度涨落斑块
+      const sx = Math.sin(theta) * Math.cos(phi);
+      const sy = Math.cos(theta);
+      const sz = Math.sin(theta) * Math.sin(phi);
+      const v =
+        Math.sin(sx * 9.5 + sy * 6.2) * Math.cos(sz * 8.4 - sx * 4.1) * 0.45 +
+        Math.sin(sx * 21.0 - sz * 17.5) * Math.cos(sy * 19.0 + sx * 12.0) * 0.32 +
+        Math.cos(sy * 35.0 + sz * 29.0) * Math.sin(sx * 31.0) * 0.23;
+      const t = Math.max(0, Math.min(1, 0.5 + v * 0.65));
+      // 经典 Planck 伪彩色谱：深蓝（偏冷 -200 μK）→ 青绿 → 暖黄 → 橙红（偏热 +200 μK）
+      const r = t < 0.5 ? Math.round(14 + t * 140) : Math.round(84 + (t - 0.5) * 340);
+      const g = t < 0.5 ? Math.round(45 + t * 320) : Math.round(205 - (t - 0.5) * 190);
+      const b = t < 0.5 ? Math.round(145 + t * 150) : Math.round(220 - (t - 0.5) * 390);
+      const idx = (y * 512 + x) * 4;
+      img.data[idx] = Math.min(255, Math.max(0, r));
+      img.data[idx + 1] = Math.min(255, Math.max(0, g));
+      img.data[idx + 2] = Math.min(255, Math.max(0, b));
+      img.data[idx + 3] = 255;
+    }
+  }
+  cctx.putImageData(img, 0, 0);
+  const cmbTex = new THREE.CanvasTexture(cmbCanvas);
+  cmbTex.colorSpace = THREE.SRGBColorSpace;
+  const cmbMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(210, 48, 32),
+    new THREE.MeshBasicMaterial({
+      map: cmbTex,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    }),
+  );
+  cmbMesh.name = 'cosmic:cmb-shell';
+  cmbMesh.visible = false;
+  group.add(cmbMesh);
   let showcaseMode: CosmicShowcaseMode = 'ladder';
 
   function applyShowcaseMode(mode: CosmicShowcaseMode) {
@@ -454,6 +502,9 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
         expansionPhase = 0;
       }
     },
+    setCmbVisible(on) {
+      cmbMesh.visible = on;
+    },
     currentStop() {
       return COSMIC_STOPS[currentIndex]!;
     },
@@ -494,6 +545,7 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
       mergerRig.dispose();
       pulsarRig.dispose();
       evolutionRig.dispose();
+      cmbTex.dispose();
       group.removeFromParent();
       group.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {

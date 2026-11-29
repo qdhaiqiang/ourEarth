@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "check:science": "node scripts/check-science.mjs",
+    "check:ephemeris": "node scripts/verify-ephemeris.mjs",
     "check:sky": "node scripts/check-sky-data.mjs",
     "narration": "node scripts/build-narration.mjs"
   },
