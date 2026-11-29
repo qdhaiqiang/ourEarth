@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { PickableBody } from './solar.js';
 import type { GeoOverlay } from './geoVectors.js';
 import { dotSprite } from './textures.js';
+import { createEarthPhase2Rig } from './earthPhase2.js';
 import { GEO_CITIES, GEO_LANDMARKS, type GeoCity } from '../data/geography.js';
 import { RAD_TO_DEG } from '../science/time.js';
 import {
@@ -50,6 +51,10 @@ export interface EarthLab {
   clearRoute(): void;
   triggerImpact(latDeg: number, lonDeg: number, severity01: number): void;
   triggerCmeStorm(speedKmS: number): void;
+  setDriftAge(ageMa: number): void;
+  setSeaLevel(riseMeters: number): void;
+  setElevator(altitudeKm: number, active: boolean): void;
+  triggerCyclone(): void;
   update(jd: number): ObserverSolarGeometry;
   pickSurface(raycaster: THREE.Raycaster): EarthSurfacePick | null;
   observerDirectionScene(): THREE.Vector3;
@@ -327,6 +332,10 @@ export function createEarthLab(
     shockRings.push({ line, mat, delay: w * 0.45 });
   }
   let impactState: { startMs: number; normal: THREE.Vector3; severity: number } | null = null;
+  const phase2Rig = createEarthPhase2Rig(earth.mesh, radius);
+  let lastFrameMs = performance.now();
+  let elevatorActive = false;
+  let elevatorAltKm = 0;
 
   let observerLat = 31.23;
   let observerLon = 121.47;
@@ -350,6 +359,7 @@ export function createEarthLab(
       root.visible = on;
       grid.visible = on;
       observer.visible = on;
+      phase2Rig.setVisible(on);
       geoOverlay.setContinentsVisible(on && continentsOn);
       geoOverlay.setBeaconsVisible(on && continentsOn);
       geoOverlay.setNightLightsVisible(on && nightLightsOn);
@@ -369,6 +379,7 @@ export function createEarthLab(
       observerLat = Math.max(-90, Math.min(90, latDeg));
       observerLon = ((lonDeg + 540) % 360) - 180;
       placeObserver();
+      if (elevatorActive) phase2Rig.setElevator(observerLat, observerLon, elevatorAltKm, true);
     },
     setObliquity(nextDeg) {
       obliquityDeg = Math.max(0, Math.min(90, nextDeg));
@@ -441,6 +452,20 @@ export function createEarthLab(
       };
       cmeWave.visible = true;
     },
+    setDriftAge(ageMa) {
+      phase2Rig.setDriftAge(ageMa);
+    },
+    setSeaLevel(riseMeters) {
+      phase2Rig.setSeaLevel(riseMeters);
+    },
+    setElevator(altitudeKm, active) {
+      elevatorActive = active;
+      elevatorAltKm = altitudeKm;
+      phase2Rig.setElevator(observerLat, observerLon, altitudeKm, active);
+    },
+    triggerCyclone() {
+      phase2Rig.triggerCyclone(observerLat, observerLon);
+    },
     update(jd) {
       const sunDirection = earthSunDirectionScene(jd);
       orientDiscToDirection(terminator, sunDirection);
@@ -487,7 +512,11 @@ export function createEarthLab(
         .applyAxisAngle(UP, -earthSpinRadians(jd))
         .normalize();
       geoOverlay.updateSunLocal(sunLocal);
-      geoOverlay.updateTime(performance.now() * 0.001);
+      const nowMs = performance.now();
+      const dtSec = Math.min(0.064, (nowMs - lastFrameMs) * 0.001);
+      lastFrameMs = nowMs;
+      geoOverlay.updateTime(nowMs * 0.001);
+      phase2Rig.update(dtSec);
 
       if (impactState && impactGroup.visible) {
         const elapsed = (performance.now() - impactState.startMs) * 0.001;
@@ -570,6 +599,7 @@ export function createEarthLab(
       root.removeFromParent();
       grid.removeFromParent();
       observer.removeFromParent();
+      phase2Rig.dispose();
       impactGroup.removeFromParent();
       impactGroup.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Line) {

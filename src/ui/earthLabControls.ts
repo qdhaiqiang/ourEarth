@@ -4,6 +4,12 @@ import { greatCircleRoute } from '../science/geography.js';
 import { asteroidImpactMetrics, IMPACT_PRESETS } from '../science/phenomena.js';
 import { evaluateCmeStorm } from '../science/astrophysics.js';
 import {
+  evaluateAtmosphereProfile,
+  evaluateContinentalDrift,
+  evaluateCoriolis,
+  evaluateSeaLevelRise,
+} from '../science/earthSystems.js';
+import {
   formatHour,
   type ObserverSolarGeometry,
 } from '../science/solarGeometry.js';
@@ -26,6 +32,10 @@ export interface EarthLabHandlers {
   onRouteClear(): void;
   onImpact?(latDeg: number, lonDeg: number, severity01: number): void;
   onCmeStorm?(speedKmS: number): void;
+  onDriftAge?(ageMa: number): void;
+  onSeaLevel?(riseMeters: number): void;
+  onElevator?(altitudeKm: number, active: boolean): void;
+  onCyclone?(): void;
 }
 
 export interface EarthLabControls {
@@ -326,6 +336,108 @@ export function createEarthLabControls(handlers: EarthLabHandlers): EarthLabCont
   });
   updateCmeReadout();
 
+  // P2-01 2.5 亿年大陆漂移时间轴
+  const driftRange = document.getElementById('lab-drift-range') as HTMLInputElement | null;
+  const driftAgeEl = document.getElementById('lab-drift-age');
+  const driftEraEl = document.getElementById('lab-drift-era');
+  const driftNoteEl = document.getElementById('lab-drift-note');
+  function updateDrift(ageMa: number) {
+    if (!driftAgeEl || !driftEraEl || !driftNoteEl) return;
+    const info = evaluateContinentalDrift(ageMa);
+    driftAgeEl.textContent = ageMa === 0 ? '现代（0 Ma）' : `${ageMa > 0 ? '+' : ''}${Math.round(ageMa)} Ma`;
+    driftEraEl.textContent = info.eraName;
+    driftNoteEl.textContent = info.summary;
+    handlers.onDriftAge?.(ageMa);
+  }
+  driftRange?.addEventListener('input', () => updateDrift(Number(driftRange.value)));
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-drift-preset]')) {
+    btn.addEventListener('click', () => {
+      const age = Number(btn.dataset.driftPreset);
+      if (driftRange) driftRange.value = String(age);
+      updateDrift(age);
+    });
+  }
+  updateDrift(0);
+
+  // P2-02 全球海平面上升沙盒
+  const seaRange = document.getElementById('lab-sea-range') as HTMLInputElement | null;
+  const seaValEl = document.getElementById('lab-sea-val');
+  const seaMeltEl = document.getElementById('lab-sea-melt');
+  const seaAreaEl = document.getElementById('lab-sea-area');
+  const seaCitiesEl = document.getElementById('lab-sea-cities');
+  const seaNoteEl = document.getElementById('lab-sea-note');
+  function updateSeaLevel(riseM: number) {
+    if (!seaValEl || !seaMeltEl || !seaAreaEl || !seaCitiesEl || !seaNoteEl) return;
+    const m = evaluateSeaLevelRise(riseM);
+    seaValEl.textContent = `+${m.riseMeters.toFixed(0)} m`;
+    seaMeltEl.textContent = `${m.iceMeltPercent.toFixed(0)}%`;
+    seaAreaEl.textContent = `${m.floodedLandMillionKm2.toFixed(1)} 百万 km²`;
+    seaCitiesEl.textContent = m.floodedCities.length
+      ? m.floodedCities.map((c) => c.name).slice(0, 6).join('、') + (m.floodedCities.length > 6 ? ` 等 ${m.floodedCities.length} 城` : '')
+      : '无受淹代表城市';
+    seaNoteEl.textContent = m.scenario;
+    handlers.onSeaLevel?.(m.riseMeters);
+  }
+  seaRange?.addEventListener('input', () => updateSeaLevel(Number(seaRange.value)));
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-sea-preset]')) {
+    btn.addEventListener('click', () => {
+      const m = Number(btn.dataset.seaPreset);
+      if (seaRange) seaRange.value = String(m);
+      updateSeaLevel(m);
+    });
+  }
+  updateSeaLevel(0);
+
+  // P2-03 大气垂直剖面「太空电梯」
+  const elevRange = document.getElementById('lab-elev-range') as HTMLInputElement | null;
+  const elevAltEl = document.getElementById('lab-elev-alt');
+  const elevLayerEl = document.getElementById('lab-elev-layer');
+  const elevTempEl = document.getElementById('lab-elev-temp');
+  const elevPressEl = document.getElementById('lab-elev-press');
+  const elevMarkEl = document.getElementById('lab-elev-mark');
+  function updateElevator(altKm: number, active: boolean) {
+    if (!elevAltEl || !elevLayerEl || !elevTempEl || !elevPressEl || !elevMarkEl) return;
+    const r = evaluateAtmosphereProfile(altKm);
+    elevAltEl.textContent = `${Math.round(r.altitudeKm)} km`;
+    elevLayerEl.textContent = r.layerName;
+    elevTempEl.textContent = `${r.tempC.toFixed(0)} °C`;
+    elevPressEl.textContent = r.pressureHpa < 0.01
+      ? '近真空 (<0.01 hPa)'
+      : `${r.pressureHpa < 1 ? r.pressureHpa.toFixed(2) : Math.round(r.pressureHpa)} hPa`;
+    elevMarkEl.textContent = r.landmark;
+    handlers.onElevator?.(r.altitudeKm, active);
+  }
+  elevRange?.addEventListener('input', () => {
+    const km = Number(elevRange.value);
+    updateElevator(km, km > 0);
+  });
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-elev-preset]')) {
+    btn.addEventListener('click', () => {
+      const km = Number(btn.dataset.elevPreset);
+      if (elevRange) elevRange.value = String(km);
+      updateElevator(km, km > 0);
+    });
+  }
+  updateElevator(0, false);
+
+  // P2-04 科氏力与台风/飓风气旋
+  const corLabelEl = document.getElementById('lab-coriolis-label');
+  const corAccelEl = document.getElementById('lab-coriolis-accel');
+  const corNoteEl = document.getElementById('lab-coriolis-note');
+  const corFireBtn = document.getElementById('lab-coriolis-fire') as HTMLButtonElement | null;
+  function updateCoriolisReadout() {
+    if (!corLabelEl || !corAccelEl || !corNoteEl) return;
+    const c = evaluateCoriolis(obsLat);
+    corLabelEl.textContent = c.label;
+    corAccelEl.textContent = `${c.accelFor30ms.toFixed(2)} mm/s²`;
+    corNoteEl.textContent = c.summary;
+  }
+  corFireBtn?.addEventListener('click', () => {
+    updateCoriolisReadout();
+    handlers.onCyclone?.();
+  });
+  updateCoriolisReadout();
+
   return {
     open: () => setOpen(true),
     close: () => setOpen(false),
@@ -345,6 +457,7 @@ export function createEarthLabControls(handlers: EarthLabHandlers): EarthLabCont
         cityButton.setAttribute('aria-pressed', String(Boolean(active)));
       }
       if (routeTarget) renderRoute();
+      updateCoriolisReadout();
     },
     setRouteTarget,
     clearRoute: clearRouteState,

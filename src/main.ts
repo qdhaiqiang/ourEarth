@@ -326,6 +326,20 @@ const earthLab = createEarthLabControls({
     atlas?.earthLab.triggerCmeStorm(speedKmS);
     sfx.play('view');
   },
+  onDriftAge(ageMa) {
+    atlas?.earthLab.setDriftAge(ageMa);
+  },
+  onSeaLevel(riseMeters) {
+    atlas?.earthLab.setSeaLevel(riseMeters);
+  },
+  onElevator(altitudeKm, active) {
+    atlas?.earthLab.setElevator(altitudeKm, active);
+  },
+  onCyclone() {
+    atlas?.earthLab.triggerCyclone();
+    atlas?.focusEarthLabTarget('observer');
+    sfx.play('view');
+  },
 });
 
 const moonLab = createMoonLabControls({

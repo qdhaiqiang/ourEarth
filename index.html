@@ -339,6 +339,66 @@
   </section>
 
   <section class="lab-section">
+    <div class="lab-label"><span>2.5 亿年大陆漂移</span><b id="lab-drift-age">现代（0 Ma）</b></div>
+    <input class="lab-time" id="lab-drift-range" type="range" min="-250" max="250" step="5" value="0" aria-label="地质年代大陆漂移" />
+    <div class="lab-seasons" style="margin-top:6px" role="group" aria-label="地质年代预设">
+      <button class="chip" type="button" data-drift-preset="-250">盘古 -250Ma</button>
+      <button class="chip" type="button" data-drift-preset="-150">侏罗纪</button>
+      <button class="chip" type="button" data-drift-preset="0">现代</button>
+      <button class="chip" type="button" data-drift-preset="250">终极盘古</button>
+    </div>
+    <div class="lab-readouts" style="margin-top:6px">
+      <div class="wide-readout"><span>地质时期</span><b id="lab-drift-era">—</b></div>
+    </div>
+    <p class="lab-note" id="lab-drift-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>全球海平面上升沙盒</span><b id="lab-sea-val">+0 m</b></div>
+    <input class="lab-time" id="lab-sea-range" type="range" min="0" max="66" step="1" value="0" aria-label="全球海平面上升米数" />
+    <div class="lab-seasons" style="margin-top:6px" role="group" aria-label="冰盖融化预设">
+      <button class="chip" type="button" data-sea-preset="0">基准 0m</button>
+      <button class="chip" type="button" data-sea-preset="2">+2m 本世纪</button>
+      <button class="chip" type="button" data-sea-preset="7">+7m 格陵兰</button>
+      <button class="chip" type="button" data-sea-preset="66">+66m 全融</button>
+    </div>
+    <div class="lab-readouts" style="margin-top:6px">
+      <div><span>冰盖融化比</span><b id="lab-sea-melt">0%</b></div>
+      <div><span>淹没陆地</span><b id="lab-sea-area">0.0 百万 km²</b></div>
+      <div class="wide-readout"><span>受淹代表沿海城市</span><b id="lab-sea-cities">—</b></div>
+    </div>
+    <p class="lab-note" id="lab-sea-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>大气剖面「太空电梯」</span><b id="lab-elev-alt">0 km</b></div>
+    <input class="lab-time" id="lab-elev-range" type="range" min="0" max="500" step="2" value="0" aria-label="大气垂直海拔高度" />
+    <div class="lab-seasons" style="margin-top:6px" role="group" aria-label="大气高度地标">
+      <button class="chip" type="button" data-elev-preset="0">收起</button>
+      <button class="chip" type="button" data-elev-preset="12">民航 12km</button>
+      <button class="chip" type="button" data-elev-preset="100">卡门线 100km</button>
+      <button class="chip" type="button" data-elev-preset="400">空间站 400km</button>
+    </div>
+    <div class="lab-readouts" style="margin-top:6px">
+      <div><span>大气层结</span><b id="lab-elev-layer">—</b></div>
+      <div><span>气温 / 气压</span><b><span id="lab-elev-temp" class="inline-v">—</span> · <span id="lab-elev-press" class="inline-v">—</span></b></div>
+      <div class="wide-readout"><span>高度地标</span><b id="lab-elev-mark">—</b></div>
+    </div>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>科氏力与台风气旋</span><b>地转偏向力</b></div>
+    <div class="lab-readouts">
+      <div class="wide-readout"><span>当前纬度气旋态</span><b id="lab-coriolis-label">—</b></div>
+      <div class="wide-readout"><span>30 m/s 气团偏向加速度</span><b id="lab-coriolis-accel">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="lab-coriolis-fire">在当前观察点释放气旋</button>
+    </div>
+    <p class="lab-note" id="lab-coriolis-note"></p>
+  </section>
+
+  <section class="lab-section">
     <div class="lab-label"><span>地理图层</span></div>
     <div class="lab-layers" role="group" aria-label="地球地理图层">
       <button class="chip is-on" data-lab-layer="continents" aria-pressed="true">大洲与城市</button>
