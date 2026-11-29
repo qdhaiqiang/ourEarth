@@ -324,6 +324,21 @@
   </section>
 
   <section class="lab-section">
+    <div class="lab-label"><span>太阳耀斑 / CME 地磁暴</span><b>磁层与极光联动</b></div>
+    <div class="lab-label" style="margin-top:6px"><span>日冕抛射速度</span><b id="lab-cme-speed-val">1800 km/s</b></div>
+    <input class="lab-time" id="lab-cme-speed" type="range" min="400" max="2500" step="50" value="1800" aria-label="CME 日冕物质抛射速度" />
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>抵地耗时</span><b id="lab-cme-transit">—</b></div>
+      <div><span>极光可见区</span><b id="lab-cme-lat">—</b></div>
+      <div class="wide-readout"><span>地磁暴等级</span><b id="lab-cme-scale">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="lab-cme-fire">释放 CME 太阳风暴</button>
+    </div>
+    <p class="lab-note" id="lab-cme-note"></p>
+  </section>
+
+  <section class="lab-section">
     <div class="lab-label"><span>地理图层</span></div>
     <div class="lab-layers" role="group" aria-label="地球地理图层">
       <button class="chip is-on" data-lab-layer="continents" aria-pressed="true">大洲与城市</button>
@@ -549,6 +564,49 @@
       <button class="cta" type="button" id="cosmic-bh-toggle" aria-pressed="false">进入 3D 黑洞引力透镜视图</button>
     </div>
     <p class="lab-note" id="cosmic-bh-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>双黑洞并合 &amp; 引力波</span><b>3D 时空涟漪</b></div>
+    <div class="lab-cities" id="cosmic-gw-presets" role="group" aria-label="引力波并合事件预设"></div>
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>啁啾质量</span><b id="cosmic-gw-chirp">—</b></div>
+      <div><span>辐射能量</span><b id="cosmic-gw-rad">—</b></div>
+      <div class="wide-readout"><span>引力波频率扫描</span><b id="cosmic-gw-freq">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="cosmic-gw-view">进入 3D 引力波并合</button>
+      <button class="ghost" type="button" id="cosmic-gw-sound">听啁啾声</button>
+    </div>
+    <p class="lab-note" id="cosmic-gw-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>脉冲星宇宙灯塔</span><b>强磁场中子星</b></div>
+    <div class="lab-cities" id="cosmic-pulsar-presets" role="group" aria-label="脉冲星预设"></div>
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>自转频率</span><b id="cosmic-pulsar-hz">—</b></div>
+      <div><span>赤道速度</span><b id="cosmic-pulsar-speed">—</b></div>
+      <div class="wide-readout"><span>表面磁场强度</span><b id="cosmic-pulsar-field">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="cosmic-pulsar-view">进入 3D 脉冲星灯塔</button>
+    </div>
+    <p class="lab-note" id="cosmic-pulsar-note"></p>
+  </section>
+
+  <section class="lab-section">
+    <div class="lab-label"><span>太阳 100 亿年演化</span><b id="cosmic-evo-age">4.60 十亿年</b></div>
+    <input class="lab-time" id="cosmic-evo-range" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="太阳演化时间轴" />
+    <div class="lab-readouts" style="margin-top:8px">
+      <div><span>当前阶段</span><b id="cosmic-evo-stage">—</b></div>
+      <div><span>恒星半径</span><b id="cosmic-evo-rad">—</b></div>
+      <div class="wide-readout"><span>表面有效温度</span><b id="cosmic-evo-temp">—</b></div>
+    </div>
+    <div class="lab-actions" style="margin-top:8px">
+      <button class="cta" type="button" id="cosmic-evo-view">进入 3D 恒星演化</button>
+    </div>
+    <p class="lab-note" id="cosmic-evo-note"></p>
   </section>
 
   <p class="lab-note" id="cosmic-model-note"></p>

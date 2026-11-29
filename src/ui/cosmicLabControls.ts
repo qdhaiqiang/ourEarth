@@ -7,6 +7,14 @@ import {
 import { HR_STARS, type HrStar } from '../data/hrDiagram.js';
 import { EXO_SYSTEMS, type ExoSystem } from '../data/exoplanets.js';
 import { BLACK_HOLE_PRESETS, blackHoleMetrics } from '../science/phenomena.js';
+import {
+  evaluateSunEvolution,
+  MERGER_PRESETS,
+  mergerMetrics,
+  PULSAR_PRESETS,
+  pulsarMetrics,
+} from '../science/astrophysics.js';
+import type { CosmicShowcaseMode } from '../render/cosmicLab.js';
 
 export interface CosmicLabHandlers {
   onOpen(): void;
@@ -14,6 +22,9 @@ export interface CosmicLabHandlers {
   onSelectStop(index: number): void;
   onToggleExpansion(on: boolean): void;
   onToggleBlackHole?(on: boolean): void;
+  onShowcaseMode?(mode: CosmicShowcaseMode): void;
+  onPulsarParams?(periodMs: number, obliquityDeg: number): void;
+  onEvolutionProgress?(progress: number): void;
 }
 
 export interface CosmicLabControls {
@@ -286,6 +297,146 @@ export function createCosmicLabControls(handlers: CosmicLabHandlers): CosmicLabC
     bhToggle.textContent = bhActive ? '退出黑洞引力透镜视图' : '进入 3D 黑洞引力透镜视图';
     handlers.onToggleBlackHole?.(bhActive);
   });
+
+  // P1-01 双黑洞并合 & 引力波 + WebAudio 啁啾声化
+  const gwPresetsWrap = document.getElementById('cosmic-gw-presets');
+  const gwChirpEl = document.getElementById('cosmic-gw-chirp');
+  const gwRadEl = document.getElementById('cosmic-gw-rad');
+  const gwFreqEl = document.getElementById('cosmic-gw-freq');
+  const gwNoteEl = document.getElementById('cosmic-gw-note');
+  const gwViewBtn = document.getElementById('cosmic-gw-view') as HTMLButtonElement | null;
+  const gwSoundBtn = document.getElementById('cosmic-gw-sound') as HTMLButtonElement | null;
+  let gwPreset = MERGER_PRESETS[0]!;
+
+  function updateGwReadout() {
+    if (!gwChirpEl || !gwRadEl || !gwFreqEl || !gwNoteEl) return;
+    const m = mergerMetrics(gwPreset.m1Solar, gwPreset.m2Solar);
+    gwChirpEl.textContent = `${m.chirpMassSolar.toFixed(1)} M☉`;
+    gwRadEl.textContent = `${m.radiatedMassSolar.toFixed(2)} M☉c²`;
+    gwFreqEl.textContent = `${Math.round(m.iscoFreqHz)} → ${Math.round(m.peakFreqHz)} Hz`;
+    gwNoteEl.textContent = `${gwPreset.note}（距地球约 ${gwPreset.distanceMly.toLocaleString('zh-CN')} 百万光年）`;
+  }
+  if (gwPresetsWrap) {
+    gwPresetsWrap.replaceChildren();
+    for (const p of MERGER_PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chip${p.id === gwPreset.id ? ' is-on' : ''}`;
+      btn.dataset.gwPreset = p.id;
+      btn.textContent = p.name.split('（')[0]!;
+      btn.addEventListener('click', () => {
+        gwPreset = p;
+        for (const b of gwPresetsWrap.querySelectorAll<HTMLButtonElement>('[data-gw-preset]')) {
+          b.classList.toggle('is-on', b.dataset.gwPreset === p.id);
+        }
+        updateGwReadout();
+      });
+      gwPresetsWrap.append(btn);
+    }
+    updateGwReadout();
+  }
+  gwViewBtn?.addEventListener('click', () => {
+    bhActive = false;
+    handlers.onShowcaseMode?.('merger');
+  });
+  gwSoundBtn?.addEventListener('click', () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const m = mergerMetrics(gwPreset.m1Solar, gwPreset.m2Solar);
+      const now = ctx.currentTime;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(Math.max(35, Math.min(120, m.iscoFreqHz * 0.7)), now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(160, Math.min(680, m.peakFreqHz * 1.4)), now + 0.62);
+      gain.gain.setValueAtTime(0.02, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.56);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.8);
+      osc.onended = () => { void ctx.close(); };
+    } catch {
+      // 忽略无音频环境异常
+    }
+  });
+
+  // P1-02 脉冲星灯塔
+  const psPresetsWrap = document.getElementById('cosmic-pulsar-presets');
+  const psHzEl = document.getElementById('cosmic-pulsar-hz');
+  const psSpeedEl = document.getElementById('cosmic-pulsar-speed');
+  const psFieldEl = document.getElementById('cosmic-pulsar-field');
+  const psNoteEl = document.getElementById('cosmic-pulsar-note');
+  const psViewBtn = document.getElementById('cosmic-pulsar-view') as HTMLButtonElement | null;
+  let psPreset = PULSAR_PRESETS[0]!;
+
+  function updatePulsarReadout() {
+    if (!psHzEl || !psSpeedEl || !psFieldEl || !psNoteEl) return;
+    const m = pulsarMetrics(psPreset.periodMs);
+    psHzEl.textContent = `${m.spinHz >= 10 ? Math.round(m.spinHz) : m.spinHz.toFixed(2)} 圈/秒`;
+    psSpeedEl.textContent = `${(m.speedFractionC * 100).toFixed(1)}% 光速`;
+    psFieldEl.textContent = psPreset.bFieldGauss;
+    psNoteEl.textContent = psPreset.note;
+    handlers.onPulsarParams?.(psPreset.periodMs, psPreset.obliquityDeg);
+  }
+  if (psPresetsWrap) {
+    psPresetsWrap.replaceChildren();
+    for (const p of PULSAR_PRESETS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chip${p.id === psPreset.id ? ' is-on' : ''}`;
+      btn.dataset.pulsarPreset = p.id;
+      btn.textContent = p.name.split('（')[0]!;
+      btn.addEventListener('click', () => {
+        psPreset = p;
+        for (const b of psPresetsWrap.querySelectorAll<HTMLButtonElement>('[data-pulsar-preset]')) {
+          b.classList.toggle('is-on', b.dataset.pulsarPreset === p.id);
+        }
+        updatePulsarReadout();
+      });
+      psPresetsWrap.append(btn);
+    }
+    updatePulsarReadout();
+  }
+  psViewBtn?.addEventListener('click', () => {
+    bhActive = false;
+    updatePulsarReadout();
+    handlers.onShowcaseMode?.('pulsar');
+  });
+
+  // P1-03 太阳 100 亿年演化时间轴
+  const evoRange = document.getElementById('cosmic-evo-range') as HTMLInputElement | null;
+  const evoAgeEl = document.getElementById('cosmic-evo-age');
+  const evoStageEl = document.getElementById('cosmic-evo-stage');
+  const evoRadEl = document.getElementById('cosmic-evo-rad');
+  const evoTempEl = document.getElementById('cosmic-evo-temp');
+  const evoNoteEl = document.getElementById('cosmic-evo-note');
+  const evoViewBtn = document.getElementById('cosmic-evo-view') as HTMLButtonElement | null;
+
+  function updateEvoReadout() {
+    if (!evoRange || !evoAgeEl || !evoStageEl || !evoRadEl || !evoTempEl || !evoNoteEl) return;
+    const p = Number(evoRange.value);
+    const st = evaluateSunEvolution(p);
+    evoAgeEl.textContent = `${st.ageGyr.toFixed(2)} 亿年`.replace('亿年', ' 十亿年');
+    evoStageEl.textContent = st.name;
+    evoRadEl.textContent = st.radiusSolar >= 10
+      ? `${Math.round(st.radiusSolar)} R☉`
+      : `${st.radiusSolar.toFixed(2)} R☉`;
+    evoTempEl.textContent = `${st.tempK.toLocaleString('zh-CN')} K`;
+    evoNoteEl.textContent = st.summary;
+    handlers.onEvolutionProgress?.(p);
+  }
+  evoRange?.addEventListener('input', () => {
+    updateEvoReadout();
+    handlers.onShowcaseMode?.('evolution');
+  });
+  evoViewBtn?.addEventListener('click', () => {
+    bhActive = false;
+    updateEvoReadout();
+    handlers.onShowcaseMode?.('evolution');
+  });
+  updateEvoReadout();
 
   stopsWrap.replaceChildren();
   for (const stop of COSMIC_STOPS) {

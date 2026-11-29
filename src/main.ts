@@ -322,6 +322,10 @@ const earthLab = createEarthLabControls({
     atlas?.focusEarthLabTarget('observer');
     sfx.play('view');
   },
+  onCmeStorm(speedKmS) {
+    atlas?.earthLab.triggerCmeStorm(speedKmS);
+    sfx.play('view');
+  },
 });
 
 const moonLab = createMoonLabControls({
@@ -419,6 +423,27 @@ const cosmicLab = createCosmicLabControls({
       atlas.controls.update();
     }
     sfx.play('view');
+  },
+  onShowcaseMode(mode) {
+    if (!atlas) return;
+    atlas.cosmicLab.setShowcaseMode(mode);
+    if (mode === 'merger') {
+      atlas.cosmicLab.resetMerger();
+      atlas.camera.position.set(0, 62, 112);
+    } else if (mode === 'pulsar') {
+      atlas.camera.position.set(0, 32, 118);
+    } else if (mode === 'evolution') {
+      atlas.camera.position.set(0, 48, 108);
+    }
+    atlas.controls.target.set(0, 0, 0);
+    atlas.controls.update();
+    sfx.play('view');
+  },
+  onPulsarParams(periodMs, obliquityDeg) {
+    atlas?.cosmicLab.setPulsarParams(periodMs, obliquityDeg);
+  },
+  onEvolutionProgress(progress) {
+    atlas?.cosmicLab.setEvolutionProgress(progress);
   },
 });
 

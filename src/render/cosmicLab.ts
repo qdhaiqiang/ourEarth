@@ -21,6 +21,9 @@ import {
 } from '../science/cosmic.js';
 import { dotSprite, mulberry32 } from './textures.js';
 import { createBlackHoleRig } from './blackHole.js';
+import { createEvolutionRig, createMergerRig, createPulsarRig } from './extremeAstro.js';
+
+export type CosmicShowcaseMode = 'ladder' | 'blackhole' | 'merger' | 'pulsar' | 'evolution';
 
 export interface CosmicLabState {
   stopIndex: number;
@@ -34,6 +37,10 @@ export interface CosmicLab {
   setStop(idOrIndex: CosmicStopId | number): CosmicStop;
   setExpansion(on: boolean): void;
   setBlackHoleMode(on: boolean): void;
+  setShowcaseMode(mode: CosmicShowcaseMode): void;
+  resetMerger(): void;
+  setPulsarParams(periodMs: number, obliquityDeg: number): void;
+  setEvolutionProgress(p: number): void;
   currentStop(): CosmicStop;
   update(dtSec: number, camera?: THREE.Camera): void;
   dispose(): void;
@@ -394,8 +401,22 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
   applyStop(currentIndex);
 
   const blackHoleRig = createBlackHoleRig();
-  group.add(blackHoleRig.group);
-  let blackHoleOn = false;
+  const mergerRig = createMergerRig();
+  const pulsarRig = createPulsarRig();
+  const evolutionRig = createEvolutionRig();
+  group.add(blackHoleRig.group, mergerRig.group, pulsarRig.group, evolutionRig.group);
+  let showcaseMode: CosmicShowcaseMode = 'ladder';
+
+  function applyShowcaseMode(mode: CosmicShowcaseMode) {
+    showcaseMode = mode;
+    blackHoleRig.setVisible(mode === 'blackhole');
+    mergerRig.setVisible(mode === 'merger');
+    pulsarRig.setVisible(mode === 'pulsar');
+    evolutionRig.setVisible(mode === 'evolution');
+    stageGroups.forEach((g, i) => {
+      g.visible = mode === 'ladder' && i === currentIndex;
+    });
+  }
 
   return {
     group,
@@ -403,21 +424,26 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
       group.visible = on;
     },
     setStop(idOrIndex) {
-      if (blackHoleOn) {
-        blackHoleOn = false;
-        blackHoleRig.setVisible(false);
-      }
+      if (showcaseMode !== 'ladder') applyShowcaseMode('ladder');
       const idx = typeof idOrIndex === 'number'
         ? idOrIndex
         : COSMIC_STOPS.findIndex((s) => s.id === idOrIndex);
       return applyStop(idx >= 0 ? idx : 0);
     },
     setBlackHoleMode(on) {
-      blackHoleOn = on;
-      blackHoleRig.setVisible(on);
-      stageGroups.forEach((g, i) => {
-        g.visible = !on && i === currentIndex;
-      });
+      applyShowcaseMode(on ? 'blackhole' : 'ladder');
+    },
+    setShowcaseMode(mode) {
+      applyShowcaseMode(mode);
+    },
+    resetMerger() {
+      mergerRig.resetMerger();
+    },
+    setPulsarParams(periodMs, obliquityDeg) {
+      pulsarRig.setParams(periodMs, obliquityDeg);
+    },
+    setEvolutionProgress(p) {
+      evolutionRig.setProgress(p);
     },
     setExpansion(on) {
       expansionOn = on;
@@ -433,8 +459,20 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
     },
     update(dtSec, camera) {
       if (!group.visible) return;
-      if (blackHoleOn) {
+      if (showcaseMode === 'blackhole') {
         if (camera) blackHoleRig.update(dtSec, camera);
+        return;
+      }
+      if (showcaseMode === 'merger') {
+        mergerRig.update(dtSec);
+        return;
+      }
+      if (showcaseMode === 'pulsar') {
+        pulsarRig.update(dtSec);
+        return;
+      }
+      if (showcaseMode === 'evolution') {
+        evolutionRig.update(dtSec);
         return;
       }
       const active = stageGroups[currentIndex];
@@ -453,6 +491,9 @@ export function createCosmicLab(scene: THREE.Scene, quality: 'low' | 'high'): Co
     },
     dispose() {
       blackHoleRig.dispose();
+      mergerRig.dispose();
+      pulsarRig.dispose();
+      evolutionRig.dispose();
       group.removeFromParent();
       group.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {

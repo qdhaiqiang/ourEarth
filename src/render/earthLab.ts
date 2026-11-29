@@ -49,6 +49,7 @@ export interface EarthLab {
   setRoute(lat1: number, lon1: number, lat2: number, lon2: number): void;
   clearRoute(): void;
   triggerImpact(latDeg: number, lonDeg: number, severity01: number): void;
+  triggerCmeStorm(speedKmS: number): void;
   update(jd: number): ObserverSolarGeometry;
   pickSurface(raycaster: THREE.Raycaster): EarthSurfacePick | null;
   observerDirectionScene(): THREE.Vector3;
@@ -256,6 +257,24 @@ export function createEarthLab(
   const windPoints = new THREE.Points(windGeo, windMat);
   windPoints.frustumCulled = false;
   magnetosphere.add(windPoints);
+
+  // P1-04 太阳耀斑 / CME 日冕物质抛射高能等离子体波前（沿 +Z → -Z 撞击磁层顶）
+  const cmeWaveMat = new THREE.MeshBasicMaterial({
+    color: 0xff8c3a,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const cmeWave = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * 2.55, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    cmeWaveMat,
+  );
+  cmeWave.rotation.x = Math.PI / 2;
+  cmeWave.visible = false;
+  magnetosphere.add(cmeWave);
+  let cmeStorm: { startMs: number; intensity: number } | null = null;
   root.add(magnetosphere);
 
   const observer = new THREE.Group();
@@ -411,6 +430,17 @@ export function createEarthLab(
       impactGroup.quaternion.setFromUnitVectors(UP, normal);
       flashSphere.position.set(0, radius * 1.015, 0);
     },
+    triggerCmeStorm(speedKmS) {
+      magnetosphereOn = true;
+      auroraOn = true;
+      magnetosphere.visible = root.visible;
+      geoOverlay.setAuroraVisible(root.visible);
+      cmeStorm = {
+        startMs: performance.now(),
+        intensity: Math.max(0.3, Math.min(1, (speedKmS - 400) / 1800)),
+      };
+      cmeWave.visible = true;
+    },
     update(jd) {
       const sunDirection = earthSunDirectionScene(jd);
       orientDiscToDirection(terminator, sunDirection);
@@ -418,7 +448,25 @@ export function createEarthLab(
       orientDiscToDirection(subsolarRing, sunDirection);
       if (magnetosphere.visible) {
         orientDiscToDirection(magnetosphere, sunDirection);
-        const t = performance.now() * 0.00038;
+        let windSpeed = 0.00038;
+        if (cmeStorm) {
+          const el = (performance.now() - cmeStorm.startMs) * 0.001;
+          const dur = 5.5;
+          if (el < dur) {
+            const p = el / dur;
+            windSpeed = 0.00038 * (1 + 2.4 * cmeStorm.intensity * Math.sin(p * Math.PI));
+            cmeWave.position.z = (4.8 - p * 8.2) * radius;
+            cmeWave.scale.setScalar(0.85 + p * 0.75);
+            cmeWaveMat.opacity = Math.sin(p * Math.PI) * (0.35 + 0.35 * cmeStorm.intensity);
+            bowShockMat.opacity = 0.52 + 0.45 * Math.sin(p * Math.PI);
+          } else {
+            cmeStorm = null;
+            cmeWave.visible = false;
+            cmeWaveMat.opacity = 0;
+            bowShockMat.opacity = 0.52;
+          }
+        }
+        const t = performance.now() * windSpeed;
         for (let i = 0; i < WIND_COUNT; i++) {
           const prog = (windSeeds[i * 3]! + t) % 1;
           const z = (4.6 - prog * 9.8) * radius;

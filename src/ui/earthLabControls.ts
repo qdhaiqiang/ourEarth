@@ -2,6 +2,7 @@ import { GEO_CITIES, GEO_LANDMARKS } from '../data/geography.js';
 import { stampFromJd } from '../science/time.js';
 import { greatCircleRoute } from '../science/geography.js';
 import { asteroidImpactMetrics, IMPACT_PRESETS } from '../science/phenomena.js';
+import { evaluateCmeStorm } from '../science/astrophysics.js';
 import {
   formatHour,
   type ObserverSolarGeometry,
@@ -24,6 +25,7 @@ export interface EarthLabHandlers {
   onRoute(fromLat: number, fromLon: number, toLat: number, toLon: number): void;
   onRouteClear(): void;
   onImpact?(latDeg: number, lonDeg: number, severity01: number): void;
+  onCmeStorm?(speedKmS: number): void;
 }
 
 export interface EarthLabControls {
@@ -289,6 +291,40 @@ export function createEarthLabControls(handlers: EarthLabHandlers): EarthLabCont
     const severity01 = Math.max(0.22, Math.min(1, Math.log10(Math.max(1, m.megatonsTnt + 1)) / 8));
     handlers.onImpact?.(obsLat, obsLon, severity01);
   });
+
+  // P1-04 太阳耀斑 / CME 地磁暴与极光联动
+  const cmeSpeedRange = document.getElementById('lab-cme-speed') as HTMLInputElement | null;
+  const cmeSpeedVal = document.getElementById('lab-cme-speed-val');
+  const cmeTransitEl = document.getElementById('lab-cme-transit');
+  const cmeScaleEl = document.getElementById('lab-cme-scale');
+  const cmeLatEl = document.getElementById('lab-cme-lat');
+  const cmeNoteEl = document.getElementById('lab-cme-note');
+  const cmeFireBtn = document.getElementById('lab-cme-fire') as HTMLButtonElement | null;
+
+  function updateCmeReadout() {
+    if (!cmeSpeedRange || !cmeSpeedVal || !cmeTransitEl || !cmeScaleEl || !cmeLatEl || !cmeNoteEl) return;
+    const spd = Number(cmeSpeedRange.value);
+    const m = evaluateCmeStorm(spd);
+    cmeSpeedVal.textContent = `${spd} km/s`;
+    cmeTransitEl.textContent = `约 ${m.transitHours.toFixed(0)} 小时`;
+    cmeScaleEl.textContent = m.noaaScale;
+    cmeLatEl.textContent = `南扩至 ±${m.auroraMinLatDeg}°`;
+    cmeNoteEl.textContent = m.summary;
+  }
+  cmeSpeedRange?.addEventListener('input', updateCmeReadout);
+  cmeFireBtn?.addEventListener('click', () => {
+    const spd = Number(cmeSpeedRange?.value ?? 1800);
+    // 同步点亮磁层与极光图层按钮态
+    for (const key of ['magnetosphere', 'aurora']) {
+      const btn = root.querySelector<HTMLButtonElement>(`[data-lab-layer="${key}"]`);
+      if (btn) {
+        btn.classList.add('is-on');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+    }
+    handlers.onCmeStorm?.(spd);
+  });
+  updateCmeReadout();
 
   return {
     open: () => setOpen(true),
