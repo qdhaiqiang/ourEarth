@@ -550,6 +550,30 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
     }
     if (bandNoteEl) bandNoteEl.textContent = preset.note;
   };
+
+  // P3-04 双波段分屏对照（左侧可见光 vs 右侧红外/X 射线实时拖动分隔条）
+  const splitToggle = root.querySelector<HTMLButtonElement>('#sky-split-toggle');
+  const splitOverlay = root.querySelector<HTMLElement>('#sky-split-overlay');
+  const splitRange = root.querySelector<HTMLInputElement>('#sky-split-range');
+  let splitOn = false;
+  const syncSplit = () => {
+    if (!splitOverlay || !splitRange) return;
+    const pct = Number(splitRange.value);
+    splitOverlay.style.setProperty('--split-pct', `${pct}%`);
+  };
+  const onSplitToggle = () => {
+    splitOn = !splitOn;
+    if (splitToggle) {
+      splitToggle.classList.toggle('is-on', splitOn);
+      splitToggle.setAttribute('aria-pressed', String(splitOn));
+      splitToggle.textContent = splitOn ? '分屏对照：开（可见光｜红外）' : '双波段分屏对照';
+    }
+    if (splitOverlay) splitOverlay.hidden = !splitOn;
+    if (splitRange) splitRange.hidden = !splitOn;
+    syncSplit();
+  };
+  splitToggle?.addEventListener('click', onSplitToggle);
+  splitRange?.addEventListener('input', syncSplit);
   const getCanvasPoint = (event: PointerEvent): [number, number] | null => {
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -620,6 +644,10 @@ export async function createSky(root: HTMLElement, options: SkyOptions = {}): Pr
     root.querySelector('.sky-layers')?.removeEventListener('click', onLayer);
     root.querySelector('.sky-bands')?.removeEventListener('click', onBand);
     root.querySelector('.sky-seasons')?.removeEventListener('click', onSeason);
+    splitToggle?.removeEventListener('click', onSplitToggle);
+    splitRange?.removeEventListener('input', syncSplit);
+    if (splitOverlay) splitOverlay.hidden = true;
+    if (splitRange) splitRange.hidden = true;
     root.querySelector('#sky-selection-close')?.removeEventListener('click', onCloseSelection);
     window.removeEventListener('keydown', onKey);
     canvas?.removeEventListener('pointerdown', onPointerDown);

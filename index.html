@@ -100,6 +100,12 @@
 
 <section class="sky-page" id="sky-page" hidden aria-labelledby="sky-title">
   <div class="sky-chart" id="celestial-map" role="img" aria-label="真实亮星与国际星座连线组成的交互星图"></div>
+  <div class="sky-split-overlay" id="sky-split-overlay" hidden aria-hidden="true">
+    <span class="sky-split-tag left">可见光 OPTICAL</span>
+    <span class="sky-split-tag right">红外波段 INFRARED</span>
+    <i class="sky-split-line"></i>
+  </div>
+  <input class="sky-split-range" id="sky-split-range" type="range" min="10" max="90" value="50" hidden aria-label="拖动调整双波段分屏对照线" />
   <div class="sky-heading">
     <span class="k">CELESTIAL CHART / J2000</span>
     <h1 id="sky-title">抬头，找到你的坐标。</h1>
@@ -155,6 +161,7 @@
       <button class="chip" type="button" data-sky-band="infrared" aria-pressed="false">红外 JWST</button>
       <button class="chip" type="button" data-sky-band="radio" aria-pressed="false">射电 FAST</button>
       <button class="chip" type="button" data-sky-band="xray" aria-pressed="false">X 射线</button>
+      <button class="chip" type="button" id="sky-split-toggle" aria-pressed="false">双波段分屏对照</button>
     </div>
     <p class="sky-band-note" id="sky-band-note">可见光（380–750 nm · 肉眼 / 哈勃）：按真实黑体色温呈现 5,044 颗恒星与星座。</p>
     <p class="sky-help">拖动旋转 · 滚轮或双指缩放 · 点星读取信息 · + / − 缩放 · 方向键平移</p>
@@ -722,7 +729,72 @@
     <button class="chip" data-layer="lagrange" aria-pressed="false">拉格朗日点</button>
     <button class="chip" id="transfer-toggle" aria-pressed="false">地火发射</button>
     <button class="chip" id="slingshot-toggle" aria-pressed="false">引力弹弓</button>
+    <button class="chip" id="flight-toggle" aria-pressed="false">自由驾驶</button>
+    <button class="chip" id="nbody-toggle" aria-pressed="false">引力沙盒</button>
+    <button class="chip" id="scope-toggle" aria-pressed="false">望远镜目镜</button>
   </div>
+</div>
+
+<!-- P3-01 太阳系自由驾驶飞船仪表 HUD -->
+<aside class="transfer-panel" id="flight-hud" hidden aria-label="太阳系自由驾驶飞船仪表">
+  <div class="lab-head">
+    <div><span class="k">STARSHIP HELM</span><strong>太阳系自由驾驶</strong></div>
+    <button class="ghost" id="flight-close" type="button" aria-label="退出自由驾驶">退出</button>
+  </div>
+  <div class="lab-readouts">
+    <div class="wide-readout"><span>巡航速度</span><b id="flight-speed">0 km/s (0.0% c)</b></div>
+    <div class="wide-readout"><span>最近天体</span><b id="flight-nearest">—</b></div>
+  </div>
+  <div class="lab-label" style="margin-top:8px"><span>一键曲速跃迁</span><b>WASD 飞行 · Q/E 俯仰 · Shift 加速</b></div>
+  <div class="lab-cities" role="group" aria-label="飞船曲速跳跃目标">
+    <button class="chip" type="button" data-flight-warp="earth">地球</button>
+    <button class="chip" type="button" data-flight-warp="mars">火星</button>
+    <button class="chip" type="button" data-flight-warp="jupiter">木星</button>
+    <button class="chip" type="button" data-flight-warp="saturn">土星环</button>
+    <button class="chip" type="button" data-flight-warp="sun">太阳</button>
+  </div>
+</aside>
+
+<!-- P3-02 引力 N 体沙盒（上帝模式） -->
+<aside class="transfer-panel" id="nbody-panel" hidden aria-label="引力 N 体上帝模式沙盒">
+  <div class="lab-head">
+    <div><span class="k">N-BODY SANDBOX</span><strong>引力 N 体沙盒</strong></div>
+    <button class="ghost" id="nbody-close" type="button" aria-label="退出引力沙盒">×</button>
+  </div>
+  <div class="lab-label" style="margin-top:6px"><span>实时太阳质量</span><b id="nbody-mass-val">1.0× M☉</b></div>
+  <input class="lab-time" id="nbody-mass-range" type="range" min="0.2" max="3.0" step="0.1" value="1.0" aria-label="太阳质量倍率" />
+  <div class="lab-readouts" style="margin-top:8px">
+    <div class="wide-readout"><span>积分时长</span><b id="nbody-days">已积分 0 天</b></div>
+    <div class="wide-readout"><span>轨道稳定态</span><b id="nbody-escaped">全部行星受引力束缚</b></div>
+  </div>
+  <div class="lab-actions" style="margin-top:10px">
+    <button class="cta" type="button" id="nbody-rogue-btn">投掷流浪恒星</button>
+    <button class="ghost" type="button" id="nbody-reset-btn">重置太阳系</button>
+  </div>
+  <p class="lab-note" style="margin-top:6px">Velocity Verlet 实时牛顿引力积分：改变太阳质量或投掷流浪恒星，亲眼看行星轨道畸变与逃逸。</p>
+</aside>
+
+<!-- P3-03 虚拟望远镜目镜控制面板与光学遮罩 -->
+<aside class="transfer-panel" id="scope-panel" hidden aria-label="虚拟望远镜目镜模拟">
+  <div class="lab-head">
+    <div><span class="k">OPTICAL EYEPIECE</span><strong>虚拟望远镜目镜</strong></div>
+    <button class="ghost" id="scope-close" type="button" aria-label="关闭望远镜目镜">×</button>
+  </div>
+  <div class="lab-cities" style="margin-top:6px" role="group" aria-label="望远镜口径选择">
+    <button class="chip is-on" type="button" data-scope-id="off" aria-pressed="true">关闭目镜</button>
+    <button class="chip" type="button" data-scope-id="binoculars" aria-pressed="false">10×50 双筒</button>
+    <button class="chip" type="button" data-scope-id="dob8" aria-pressed="false">8 寸反射镜</button>
+    <button class="chip" type="button" data-scope-id="hubble" aria-pressed="false">哈勃 2.4m</button>
+    <button class="chip" type="button" data-scope-id="jwst" aria-pressed="false">韦伯 6.5m</button>
+  </div>
+  <div class="lab-readouts" style="margin-top:8px">
+    <div class="wide-readout"><span>光学参数</span><b id="scope-meta">标准全视口 46°</b></div>
+  </div>
+  <p class="lab-note" id="scope-note" style="margin-top:6px">关闭光学目镜遮罩，恢复全视口自由观测。</p>
+</aside>
+<div class="eyepiece-overlay" id="eyepiece-overlay" hidden aria-hidden="true">
+  <div class="eyepiece-ring"></div>
+  <div class="eyepiece-crosshair"></div>
 </div>
 
 <!-- 木星引力弹弓（重力助推）实验室面板 -->

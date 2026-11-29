@@ -1707,3 +1707,107 @@ body:has(.knowledge-atlas:not([hidden])) .hud { visibility: hidden; }
   line-height: 1.48;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- P3-03 虚拟望远镜光学目镜遮罩 & P3-04 双波段分屏对照 ---------- */
+.eyepiece-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background: radial-gradient(circle at center, transparent 34%, rgba(2, 4, 10, 0.94) 45%, #020307 100%);
+}
+.eyepiece-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(68vh, 68vw);
+  height: min(68vh, 68vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(90, 209, 192, 0.45);
+  box-shadow: 0 0 28px rgba(90, 209, 192, 0.14) inset;
+}
+.eyepiece-overlay[data-scope='jwst'] .eyepiece-ring {
+  border-color: rgba(242, 179, 61, 0.7);
+  box-shadow: 0 0 42px rgba(242, 179, 61, 0.22) inset;
+}
+.eyepiece-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+}
+.eyepiece-crosshair::before,
+.eyepiece-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(90, 209, 192, 0.48);
+}
+.eyepiece-crosshair::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.eyepiece-crosshair::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.sky-split-overlay {
+  --split-pct: 50%;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.sky-split-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split-pct);
+  right: 0;
+  backdrop-filter: sepia(0.75) hue-rotate(-34deg) saturate(2.2) contrast(1.18);
+  -webkit-backdrop-filter: sepia(0.75) hue-rotate(-34deg) saturate(2.2) contrast(1.18);
+}
+.sky-split-line {
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  left: var(--split-pct);
+  width: 2px;
+  background: #f2b33d;
+  box-shadow: 0 0 12px rgba(242, 179, 61, 0.85);
+}
+.sky-split-tag {
+  position: fixed;
+  top: 54px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  background: rgba(7, 11, 20, 0.78);
+  border: 1px solid rgba(242, 179, 61, 0.45);
+  color: #e8edf5;
+  z-index: 5;
+}
+.sky-split-tag.left {
+  left: 16px;
+}
+.sky-split-tag.right {
+  right: 360px;
+}
+.sky-split-range {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 60vw);
+  z-index: 12;
+  accent-color: #f2b33d;
+}

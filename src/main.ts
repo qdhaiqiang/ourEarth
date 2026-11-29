@@ -13,6 +13,7 @@ import { BODY_INTERIORS } from './data/interiors.js';
 import { CELESTIAL_EVENTS, type CelestialEvent } from './data/events.js';
 import { earthMarsPhaseAngleDeg, findNextMarsWindow, hohmannTransferMetrics } from './science/transfer.js';
 import { gravityAssistMetrics } from './science/phenomena.js';
+import { rayleighArcsec, TELESCOPE_SPECS, type TelescopeId } from './science/optics.js';
 import { REAL_EARTH_OBLIQUITY_DEG } from './render/earthFrame.js';
 import { createBoot } from './ui/boot.js';
 import { createHud } from './ui/hud.js';
@@ -1464,6 +1465,132 @@ function bindPointer(el: HTMLElement) {
     sfx.play('view');
   });
 
+  // P3-01 太阳系自由驾驶飞船面板与曲速跳跃
+  const flightToggle = document.getElementById('flight-toggle') as HTMLButtonElement | null;
+  const flightHud = document.getElementById('flight-hud');
+  const flightClose = document.getElementById('flight-close') as HTMLButtonElement | null;
+  function setFlightOpen(open: boolean) {
+    if (!flightHud || !flightToggle) return;
+    flightHud.hidden = !open;
+    flightToggle.classList.toggle('is-on', open);
+    flightToggle.setAttribute('aria-pressed', String(open));
+    if (open && activeRoute.name !== 'home') router.navigate('/', { replace: true });
+    atlas?.setFlightMode(open);
+  }
+  flightToggle?.addEventListener('click', () => {
+    setFlightOpen(Boolean(flightHud?.hidden));
+    sfx.play('toggle');
+  });
+  flightClose?.addEventListener('click', () => {
+    setFlightOpen(false);
+    sfx.play('click');
+  });
+  for (const warpBtn of document.querySelectorAll<HTMLButtonElement>('[data-flight-warp]')) {
+    warpBtn.addEventListener('click', () => {
+      const id = warpBtn.dataset.flightWarp;
+      if (id) atlas?.warpFlightTo(id);
+      sfx.play('view');
+    });
+  }
+
+  // P3-02 引力 N 体沙盒（上帝模式）
+  const nbodyToggle = document.getElementById('nbody-toggle') as HTMLButtonElement | null;
+  const nbodyPanel = document.getElementById('nbody-panel');
+  const nbodyClose = document.getElementById('nbody-close') as HTMLButtonElement | null;
+  const nbodyMassRange = document.getElementById('nbody-mass-range') as HTMLInputElement | null;
+  const nbodyMassVal = document.getElementById('nbody-mass-val');
+  const nbodyRogueBtn = document.getElementById('nbody-rogue-btn') as HTMLButtonElement | null;
+  const nbodyResetBtn = document.getElementById('nbody-reset-btn') as HTMLButtonElement | null;
+  function setNBodyOpen(open: boolean) {
+    if (!nbodyPanel || !nbodyToggle) return;
+    nbodyPanel.hidden = !open;
+    nbodyToggle.classList.toggle('is-on', open);
+    nbodyToggle.setAttribute('aria-pressed', String(open));
+    if (open) {
+      if (activeRoute.name !== 'home') router.navigate('/', { replace: true });
+      atlas?.setView('inner');
+      hud.setView('inner');
+    }
+    atlas?.setNBodyMode(open);
+    if (open && nbodyMassRange) {
+      nbodyMassRange.value = '1';
+      if (nbodyMassVal) nbodyMassVal.textContent = '1.0× M☉';
+    }
+  }
+  nbodyToggle?.addEventListener('click', () => {
+    setNBodyOpen(Boolean(nbodyPanel?.hidden));
+    sfx.play('toggle');
+  });
+  nbodyClose?.addEventListener('click', () => {
+    setNBodyOpen(false);
+    sfx.play('click');
+  });
+  nbodyMassRange?.addEventListener('input', () => {
+    const scale = Number(nbodyMassRange.value);
+    if (nbodyMassVal) nbodyMassVal.textContent = `${scale.toFixed(1)}× M☉`;
+    atlas?.setNBodySunMass(scale);
+  });
+  nbodyRogueBtn?.addEventListener('click', () => {
+    atlas?.injectNBodyRogue();
+    sfx.play('view');
+  });
+  nbodyResetBtn?.addEventListener('click', () => {
+    if (nbodyMassRange) nbodyMassRange.value = '1';
+    if (nbodyMassVal) nbodyMassVal.textContent = '1.0× M☉';
+    atlas?.resetNBody();
+    sfx.play('click');
+  });
+
+  // P3-03 虚拟望远镜目镜模式
+  const scopeToggle = document.getElementById('scope-toggle') as HTMLButtonElement | null;
+  const scopePanel = document.getElementById('scope-panel');
+  const scopeClose = document.getElementById('scope-close') as HTMLButtonElement | null;
+  const scopeOverlay = document.getElementById('eyepiece-overlay');
+  const scopeMetaEl = document.getElementById('scope-meta');
+  const scopeNoteEl = document.getElementById('scope-note');
+
+  function applyTelescope(id: TelescopeId) {
+    const spec = TELESCOPE_SPECS.find((s) => s.id === id) ?? TELESCOPE_SPECS[0]!;
+    atlas?.setTelescopeFov(spec.fovDeg);
+    if (scopeOverlay) {
+      scopeOverlay.hidden = spec.id === 'off';
+      scopeOverlay.dataset.scope = spec.id;
+    }
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-scope-id]')) {
+      const on = btn.dataset.scopeId === spec.id;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+    if (scopeMetaEl) {
+      scopeMetaEl.textContent = spec.id === 'off'
+        ? '标准全视口 46°'
+        : `口径 ${spec.apertureM >= 1 ? `${spec.apertureM.toFixed(1)} m` : `${Math.round(spec.apertureM * 1000)} mm`} · 分辨率 ${rayleighArcsec(spec).toFixed(3)}″ · 极限 ${spec.limitingMag} 等`;
+    }
+    if (scopeNoteEl) scopeNoteEl.textContent = spec.note;
+  }
+
+  function setScopeOpen(open: boolean) {
+    if (!scopePanel || !scopeToggle) return;
+    scopePanel.hidden = !open;
+    scopeToggle.classList.toggle('is-on', open);
+    scopeToggle.setAttribute('aria-pressed', String(open));
+    if (!open) applyTelescope('off');
+  }
+  scopeToggle?.addEventListener('click', () => {
+    setScopeOpen(Boolean(scopePanel?.hidden));
+    sfx.play('toggle');
+  });
+  scopeClose?.addEventListener('click', () => {
+    setScopeOpen(false);
+    sfx.play('click');
+  });
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-scope-id]')) {
+    btn.addEventListener('click', () => {
+      applyTelescope(btn.dataset.scopeId as TelescopeId);
+      sfx.play('view');
+    });
+  }
+
   window.addEventListener('keydown', (ev) => {
     if (ev.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
     if (ev.code === 'Space') {
@@ -1472,9 +1599,15 @@ function bindPointer(el: HTMLElement) {
       hud.setPlaying(playing);
       sfx.play('toggle');
     }
-    if (ev.key === 'Escape' && selectedId && !palette.isOpen()) {
-      yieldToUser();
-      clearSelection();
+    if (ev.key === 'Escape') {
+      if (flightHud && !flightHud.hidden) {
+        setFlightOpen(false);
+        return;
+      }
+      if (selectedId && !palette.isOpen()) {
+        yieldToUser();
+        clearSelection();
+      }
     }
     if (ev.key === 'n' || ev.key === 'N') {
       applyEpoch(jdNow());
@@ -1512,6 +1645,20 @@ function loop(now: number) {
     if (moonLab.isOpen()) {
       const reading = a.moonLabReading();
       if (reading) moonLab.update(reading, jd);
+    }
+    const ft = a.flightTelemetry();
+    if (ft) {
+      const spdEl = document.getElementById('flight-speed');
+      const nearEl = document.getElementById('flight-nearest');
+      if (spdEl) spdEl.textContent = `${Math.round(ft.speedKmS).toLocaleString('zh-CN')} km/s (${(ft.speedFractionC * 100).toFixed(1)}% c)`;
+      if (nearEl) nearEl.textContent = `${ft.nearestName} · ${ft.nearestDistUnits.toFixed(1)} u`;
+    }
+    const nb = a.nBodyStats();
+    if (nb) {
+      const daysEl = document.getElementById('nbody-days');
+      const escEl = document.getElementById('nbody-escaped');
+      if (daysEl) daysEl.textContent = `已积分 ${Math.round(nb.elapsedDays)} 天`;
+      if (escEl) escEl.textContent = nb.escapedCount > 0 ? `${nb.escapedCount} 颗行星已达逃逸速度` : '全部行星受引力束缚';
     }
     if (orbitLab.isOpen()) {
       const reading = a.orbitLabReading();
