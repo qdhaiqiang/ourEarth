@@ -18,6 +18,7 @@ import {
 import { DEG_TO_RAD, RAD_TO_DEG } from '../science/time.js';
 import { earthSpinRadians, latLonToLocal } from './earthFrame.js';
 import { dotSprite } from './textures.js';
+import { createOrbitalSatelliteModel, createSpaceStationModel } from './spacecraft.js';
 
 export type OrbitLabLayer = 'rings' | 'footprint' | 'links' | 'groundTrack' | 'debris';
 
@@ -151,12 +152,13 @@ export function createOrbitLab(
 
   const satSprite = dotSprite(0.45, 64);
 
-  // 主星高亮节点 + 星座批量点云
-  const primaryMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 0.048, 16, 12),
-    new THREE.MeshBasicMaterial({ color: 0xf2b33d }),
-  );
+  // 主星精细 3D 航天器（空间站 T 字构型 / 精密人造卫星双模型自动切换）+ 星座批量点云
+  const primaryMesh = new THREE.Group();
   primaryMesh.name = 'orbit-lab:primary-sat';
+  const stationRig = createSpaceStationModel(earthRadius * 0.13);
+  const satelliteRig = createOrbitalSatelliteModel(earthRadius * 0.13);
+  satelliteRig.group.visible = false;
+  primaryMesh.add(stationRig.group, satelliteRig.group);
   root.add(primaryMesh);
 
   const primaryHalo = new THREE.Sprite(
@@ -164,12 +166,12 @@ export function createOrbitLab(
       map: satSprite,
       color: 0xffd27a,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.52,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
   );
-  primaryHalo.scale.setScalar(earthRadius * 0.24);
+  primaryHalo.scale.setScalar(earthRadius * 0.34);
   primaryMesh.add(primaryHalo);
 
   const MAX_SATS = 240;
@@ -331,6 +333,9 @@ export function createOrbitLab(
 
   function recomputeModel() {
     metrics = evaluateSatelliteOrbit(config.altitudeKm, config.inclinationDeg);
+    const isStation = config.presetId === 'css' || config.presetId === 'iss' || (config.count === 1 && config.altitudeKm <= 600);
+    stationRig.group.visible = isStation;
+    satelliteRig.group.visible = !isStation;
     rebuildRings();
     lastGroundTrackSpin = Number.NaN;
     applyLayerVisibility();
@@ -340,6 +345,10 @@ export function createOrbitLab(
 
   const tempSatPos = new THREE.Vector3();
   const tempDir = new THREE.Vector3();
+  const tempNextPos = new THREE.Vector3();
+  const tempFwd = new THREE.Vector3();
+  const tempRight = new THREE.Vector3();
+  const tempBasis = new THREE.Matrix4();
   let lastBasePhaseDeg = 0;
 
   return {
@@ -424,11 +433,18 @@ export function createOrbitLab(
       satGeo.setDrawRange(0, idx);
       (satGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
 
-      // 主星位置 & 覆盖锥
+      // 主星位置、对地三轴稳定姿态（+Z 飞行前向，+Y 天顶，-Y 对地）& 覆盖锥
       const p0 = grid[0]?.[0] ?? [radius, 0, 0];
       primaryMesh.position.set(p0[0], p0[1], p0[2]);
       tempSatPos.set(p0[0], p0[1], p0[2]);
       tempDir.copy(tempSatPos).normalize();
+      const [nx, ny, nz] = satellitePositionEquatorial(radius, config.inclinationDeg, 0, basePhaseDeg + 1.5);
+      tempNextPos.set(nx, ny, nz);
+      tempFwd.subVectors(tempNextPos, tempSatPos).normalize();
+      tempRight.crossVectors(tempDir, tempFwd).normalize();
+      tempFwd.crossVectors(tempRight, tempDir).normalize();
+      tempBasis.makeBasis(tempRight, tempDir, tempFwd);
+      primaryMesh.quaternion.setFromRotationMatrix(tempBasis);
 
       const halfAngleRad = Math.min(metrics.footprintHalfAngleDeg * DEG_TO_RAD, Math.PI * 0.44);
       const surfaceCapR = Math.max(earthRadius * 0.14, earthRadius * Math.sin(halfAngleRad));
@@ -507,8 +523,8 @@ export function createOrbitLab(
       ringsGroup.traverse((o) => {
         if (o instanceof THREE.Line) o.geometry.dispose();
       });
-      primaryMesh.geometry.dispose();
-      (primaryMesh.material as THREE.Material).dispose();
+      stationRig.dispose();
+      satelliteRig.dispose();
       primaryHalo.material.dispose();
       satGeo.dispose();
       satMat.dispose();

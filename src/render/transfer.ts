@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { hohmannTransferMetrics } from '../science/transfer.js';
 import { auToUnits } from './scale.js';
 import { dotSprite } from './textures.js';
+import { createDeepSpaceProbeModel } from './spacecraft.js';
 
 export interface TransferLayer {
   group: THREE.Group;
@@ -36,9 +37,15 @@ export function createTransferLayer(scene: THREE.Scene): TransferLayer {
     sizeAttenuation: false,
   });
   const shipSprite = new THREE.Sprite(shipMat);
-  shipSprite.scale.set(0.032, 0.032, 1);
+  shipSprite.scale.set(0.036, 0.036, 1);
   shipSprite.visible = false;
   group.add(shipSprite);
+
+  // 精细 3D 火星转移飞船（带抛物面天线、双翼太阳翼与推进器尾焰）
+  const probeRig = createDeepSpaceProbeModel(1.55);
+  probeRig.group.visible = false;
+  group.add(probeRig.group);
+  const shipNext = new THREE.Vector3();
 
   let state: {
     launchJd: number;
@@ -69,7 +76,10 @@ export function createTransferLayer(scene: THREE.Scene): TransferLayer {
     group,
     setActive(on) {
       group.visible = on;
-      if (!on) shipSprite.visible = false;
+      if (!on) {
+        shipSprite.visible = false;
+        probeRig.group.visible = false;
+      }
     },
     launch(launchJd, earthLonRad, earthAu, marsAu) {
       state = { launchJd, lon0: earthLonRad, r1Au: earthAu, r2Au: marsAu };
@@ -85,6 +95,7 @@ export function createTransferLayer(scene: THREE.Scene): TransferLayer {
       ellipseLine.name = 'transfer:hohmann-arc';
       group.add(ellipseLine);
       shipSprite.visible = true;
+      probeRig.group.visible = true;
       group.visible = true;
     },
     update(jd) {
@@ -94,8 +105,12 @@ export function createTransferLayer(scene: THREE.Scene): TransferLayer {
       // 真近点角近似随时间平滑推进（在近日点略快、远日点略慢）
       const M = progress * Math.PI;
       const e = (state.r2Au - state.r1Au) / (state.r2Au + state.r1Au);
-      const theta = M + 2 * e * Math.sin(M);
-      shipSprite.position.copy(pointOnTransfer(Math.min(Math.PI, theta), state.lon0, state.r1Au, state.r2Au));
+      const theta = Math.min(Math.PI, M + 2 * e * Math.sin(M));
+      const pos = pointOnTransfer(theta, state.lon0, state.r1Au, state.r2Au);
+      shipSprite.position.copy(pos);
+      probeRig.group.position.copy(pos);
+      shipNext.copy(pointOnTransfer(Math.min(Math.PI + 0.02, theta + 0.04), state.lon0, state.r1Au, state.r2Au));
+      probeRig.group.lookAt(shipNext);
       return {
         progress,
         daysElapsed: Math.max(0, Math.min(metrics.transferDays, elapsed)),
@@ -105,6 +120,7 @@ export function createTransferLayer(scene: THREE.Scene): TransferLayer {
     dispose() {
       clearLine();
       group.removeFromParent();
+      probeRig.dispose();
       shipMat.dispose();
       sprite.dispose();
     },

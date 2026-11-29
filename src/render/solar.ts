@@ -935,11 +935,11 @@ export async function createAtlas(
       if (orbitCameraMode === 'fpv') {
         const pose = orbitLab.primaryWorldPose();
         const eye = pose.position.clone()
-          .addScaledVector(pose.forward, -earth.radiusUnits * 0.34)
-          .addScaledVector(pose.up, earth.radiusUnits * 0.22);
+          .addScaledVector(pose.forward, -earth.radiusUnits * 0.54)
+          .addScaledVector(pose.up, earth.radiusUnits * 0.24);
         const lookAt = pose.position.clone()
-          .addScaledVector(pose.forward, earth.radiusUnits * 0.92)
-          .addScaledVector(pose.up, -earth.radiusUnits * 0.34);
+          .addScaledVector(pose.forward, earth.radiusUnits * 0.85)
+          .addScaledVector(pose.up, -earth.radiusUnits * 0.30);
         camera.position.lerp(eye, 0.22);
         camera.up.lerp(pose.up, 0.14).normalize();
         controls.target.lerp(lookAt, 0.22);
